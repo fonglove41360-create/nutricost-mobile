@@ -32,6 +32,33 @@ const stored={
  function snapshot(p){return p.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])))}
  async function noOverflow(p){assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflow')}
  try{
+  const handoff=await pageFor();
+  const handoffUrl='http://localhost:8137/';
+  await handoff.goto(handoffUrl+'#jarvis?action=summary');
+  assert.match(await handoff.locator('#jarvis-summary').innerText(),/60 kcal.*11\.5 g.*฿10\.00/);
+  assert.equal((await snapshot(handoff))['nutricost.v1'],stored['nutricost.v1']);
+  const mealLink=(qty,unit)=>'#jarvis?'+new URLSearchParams({action:'meal',food:'อกไก่',qty,unit,meal:'มื้อเย็น'});
+  await handoff.evaluate(hash=>{location.hash=hash},mealLink('40','ฟอง'));
+  await handoff.waitForFunction(()=>!location.hash);
+  assert.deepEqual(await handoff.evaluate(()=>draft),[]);
+  await handoff.evaluate(hash=>{location.hash=hash},mealLink('40','g'));
+  await handoff.waitForFunction(()=>draft.length===1);
+  assert.equal((await snapshot(handoff))['nutricost.v1'],stored['nutricost.v1']);
+  await handoff.locator('button[onclick="commitMeal()"]').first().click();
+  await handoff.reload();
+  const afterHandoff=await snapshot(handoff);
+  const saved=JSON.parse(afterHandoff['nutricost.v1']);
+  assert.equal(saved.meals.length,2);
+  assert.deepEqual(saved.meals[0],fixture.meals[0]);
+  assert.equal(saved.meals[1].name,'มื้อเย็น');
+  assert.equal(saved.meals[1].lines[0].cost,8);
+  assert.equal(saved.lots[0].used,90);
+  assert.deepEqual(saved.customUnknownField,fixture.customUnknownField);
+  for(const key of ['nutricost.favorites.v1','nutricost.meal.presets.v1','unknown-user-key']){
+   assert.equal(afterHandoff[key],stored[key]);
+  }
+  await handoff.context().close();
+
   const oldPage=await pageFor();await oldPage.goto('http://localhost:8137/baseline');const originalTotals=await oldPage.evaluate(()=>totals(db.meals.flatMap(m=>m.lines)));await oldPage.context().close();
   const p=await pageFor();await p.goto(process.env.NUTRICOST_URL||'http://localhost:8137/');await p.waitForFunction(()=>typeof ncMergeMealLines==='function');
   // No key that existed before upgrading may change, even whitespace or unknown keys.
