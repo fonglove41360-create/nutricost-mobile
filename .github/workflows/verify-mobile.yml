@@ -1,7 +1,7 @@
 name: Verify NutriCost Mobile
 on:
   push:
-    branches: [main, codex/nutricost-20261103]
+    branches: [main, codex/nutricost-20261103, codex/jarvis-nutricost]
 permissions:
   contents: read
 jobs:
