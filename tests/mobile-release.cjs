@@ -35,6 +35,7 @@ const stored={
   const handoff=await pageFor();
   const handoffUrl='http://localhost:8137/';
   await handoff.goto(handoffUrl+'#jarvis?action=summary');
+  await handoff.evaluate(()=>document.getElementById('nc-release-overlay').hidden=true);
   assert.match(await handoff.locator('#jarvis-summary').innerText(),/60 kcal.*11\.5 g.*฿10\.00/);
   assert.equal((await snapshot(handoff))['nutricost.v1'],stored['nutricost.v1']);
   const mealLink=(qty,unit)=>'#jarvis?'+new URLSearchParams({action:'meal',food:'อกไก่',qty,unit,meal:'มื้อเย็น'});
