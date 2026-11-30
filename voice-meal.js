@@ -8,21 +8,26 @@
   button.type = 'button';
   button.className = 'btn secondary';
   button.textContent = 'บันทึกมื้อด้วยเสียง';
+  const stockButton = document.createElement('button');
+  stockButton.type = 'button';
+  stockButton.className = 'btn secondary';
+  stockButton.textContent = 'เติมสต็อกด้วยเสียง';
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   const area = document.createElement('div');
   area.className = 'card';
+  const purchaseExample = 'ซื้อเพิ่ม ไข่เป็ด 6 ฟอง ราคา 30 บาท';
   const example = 'บันทึกมื้อเช้า อกไก่ดิบ 100 กรัม กับไข่ไก่ 2 ฟอง';
   const transcript = document.createElement('p');
   const fallback = document.createElement('details');
   fallback.innerHTML = `<summary>ใช้ไมค์บนแป้นพิมพ์ iPhone</summary>
     <p>แตะช่องคำสั่ง แล้วแตะไมค์บนแป้นพิมพ์ พูดคำสั่งและตรวจข้อความก่อนบันทึก</p>
-    <form><label for="voice-command">คำสั่งบันทึกมื้อ</label>
+    <form><label for="voice-command">คำสั่งเสียง</label>
     <input id="voice-command" type="text" autocomplete="off" required>
-    <button type="submit" class="btn">บันทึกมื้ออาหาร</button></form>`;
+    <button type="submit" class="btn">ส่งคำสั่ง</button></form>`;
   const field = fallback.querySelector('input');
   field.placeholder = example;
-  area.append(button, status, transcript, fallback);
+  area.append(button, stockButton, status, transcript, fallback);
   document.querySelector('main').before(area);
 
   const spokenNumbers = new Map(
@@ -42,8 +47,46 @@
     return normalize(text).replace(implicitBoundary, '$1$2,').split(/กับ|และ|[,，+]/);
   }
 
+  function recordPurchase(command) {
+    const pattern = new RegExp('^ซื้อเพิ่ม\\s*(.+?)\\s*(' + quantitySource +
+      ')\\s*([^\\d]+?)\\s*ราคา\\s*(' + quantitySource + ')\\s*บาท(?:ถ้วน)?$');
+    const match = command.match(pattern);
+    if (!match) throw Error('พูดว่า ซื้อเพิ่ม ตามด้วยชื่อ จำนวน หน่วย และราคารวมเป็นบาท');
+    const [, name, quantity, spokenUnit, totalPrice] = match;
+    const qty = spokenNumbers.get(quantity) ?? Number(quantity);
+    const price = spokenNumbers.get(totalPrice) ?? Number(totalPrice);
+    const matches = db.foods.filter(entry => ingredientKey(entry.name) === ingredientKey(name));
+    if (matches.length !== 1) throw Error('กรุณาเลือกชื่อวัตถุดิบที่มีอยู่และไม่ซ้ำในคลัง: ' + name);
+    const [entry] = matches;
+    if (!Number.isFinite(qty) || qty <= 0 || !Number.isFinite(price) || price < 0) throw Error('จำนวนหรือราคาไม่ถูกต้อง');
+    if (canonicalUnit(unit(entry)) !== canonicalUnit(spokenUnit)) throw Error('หน่วยของ ' + entry.name + ' คือ ' + unit(entry));
+    const summary = entry.name + ' ' + num(qty) + ' ' + unit(entry) + ' ราคารวม ' + num(price) + ' บาท';
+    if (!confirm('เพิ่มเข้าคลัง: ' + summary + '?')) return 'ยกเลิกการเพิ่มเข้าคลังแล้ว';
+    if (localStorage.getItem(KEY) !== lastSavedData) throw Error('ข้อมูลคลังเปลี่ยนแล้ว กรุณาเปิด NutriCost ใหม่ก่อนบันทึก');
+    show('inventory');
+    const fields = ['lotFood', 'lotQty', 'lotPrice', 'lotExpiry'].map(id => document.getElementById(id));
+    if (fields.some(field => !field)) throw Error('เปิดแบบฟอร์มเพิ่มล็อตไม่ได้');
+    const [foodField, qtyField, priceField, expiryField] = fields;
+    foodField.value = entry.id;
+    qtyField.value = qty;
+    priceField.value = price;
+    expiryField.value = '';
+    if (foodField.value !== String(entry.id)) throw Error('เลือกวัตถุดิบนี้ในคลังไม่ได้');
+    const before = db.lots.length;
+    const previousSave = lastSavedData;
+    try { addLot(); }
+    catch (error) {
+      if (lastSavedData === previousSave) db.lots.splice(before);
+      else return 'เพิ่มเข้าคลังแล้ว · ' + summary;
+      throw error;
+    }
+    if (db.lots.length !== before + 1 || lastSavedData === previousSave) throw Error('เพิ่มเข้าคลังไม่สำเร็จ');
+    return 'เพิ่มเข้าคลังแล้ว · ' + summary;
+  }
+
   function record(text) {
     const command = text.replace(/[๐-๙]/g, digit => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(digit))).trim();
+    if (command.startsWith('ซื้อเพิ่ม')) return recordPurchase(command);
     if (!command.startsWith('บันทึก')) throw Error('เริ่มคำสั่งด้วยคำว่า “บันทึก”');
     const spoken = command.slice('บันทึก'.length).trim();
     const meal = spoken.match(meals);
@@ -108,6 +151,7 @@
 
   if (!Recognition) {
     button.disabled = true;
+    stockButton.disabled = true;
     status.textContent = 'หน้านี้เปิดไมค์โดยตรงไม่ได้ ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง';
     fallback.open = true;
     return;
@@ -121,7 +165,7 @@
     'network': 'บริการถอดเสียงเชื่อมต่อไม่ได้ ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง',
   };
 
-  button.onclick = () => {
+  function listen(example) {
     let recognition;
     let finished = false;
     let receivedFinal = false;
@@ -130,8 +174,10 @@
       finished = true;
       clearTimeout(timeout);
       button.disabled = false;
+      stockButton.disabled = false;
     };
     button.disabled = true;
+    stockButton.disabled = true;
     transcript.textContent = '';
     field.value = '';
     status.textContent = 'กำลังขอเปิดไมค์…';
@@ -192,5 +238,7 @@
       status.textContent = 'เปิดไมค์ไม่สำเร็จ ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง';
       fallback.open = true;
     }
-  };
+  }
+  button.onclick = () => listen(example);
+  stockButton.onclick = () => listen(purchaseExample);
 })();
