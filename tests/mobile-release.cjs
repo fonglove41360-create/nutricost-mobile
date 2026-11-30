@@ -36,7 +36,10 @@ const stored={
   await voice.addInitScript(()=>{
    window.SpeechRecognition=class {
     start(){
-     this.onresult({results:[[{transcript:window.testSpokenMeal}]]});
+     const result=Object.assign([{transcript:window.testSpokenMeal}],{isFinal:true});
+     const event={resultIndex:0,results:[result]};
+     this.onresult(event);
+     this.onresult(event);
      this.onend();
     }
    };
@@ -51,14 +54,16 @@ const stored={
   assert.equal((await snapshot(voice))['nutricost.v1'],stored['nutricost.v1']);
   await speak('บันทึกมื้อเช้า อกไก่ 100 กรัม กับ ไข่ไก่ 20 ฟอง');
   assert.equal((await snapshot(voice))['nutricost.v1'],stored['nutricost.v1']);
-  await speak('บันทึกมื้อเช้า อกไก่ 100 กรัม กับ ไข่ไก่ 2 ฟอง');
-  assert.match(await voice.getByRole('status').first().textContent(),/บันทึกมื้อเช้าแล้ว/);
+  await speak('บันทึกมื้อเช้าอกไก่ 100 กรัมไข่ไก่สองฟอง');
+  await speak('บันทึกมื้อกลางวันไข่ไก่หนึ่งฟอง');
+  assert.match(await voice.getByRole('status').first().textContent(),/บันทึกมื้อกลางวันแล้ว/);
   await voice.reload();
   const voiceStorage=await snapshot(voice);
   const voiceDb=JSON.parse(voiceStorage['nutricost.v1']);
   assert.deepEqual(voiceDb.meals.find(meal=>meal.name==='มื้อเช้า').lines.map(line=>[line.foodId,line.qty]),[['chicken',100],['eggs',2]]);
   assert.equal(voiceDb.lots.find(lot=>lot.id==='a').used,150);
-  assert.equal(voiceDb.lots.find(lot=>lot.id==='egg-lot').used,2);
+  assert.equal(voiceDb.lots.find(lot=>lot.id==='egg-lot').used,3);
+  assert.equal(voiceDb.meals.find(meal=>meal.name==='มื้อกลางวัน').lines[0].qty,1);
   assert.deepEqual(voiceDb.meals.find(meal=>meal.id==='old'),fixture.meals[0]);
   assert.equal(voiceStorage['unknown-user-key'],stored['unknown-user-key']);
   await voice.context().close();
