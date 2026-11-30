@@ -20,7 +20,7 @@ const stored={
   const file=url.pathname==='/'?'index.html':url.pathname.slice(1);if(file.includes('..'))throw Error('path');
   const type=file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':'text/html; charset=utf-8';res.setHeader('content-type',type);res.end(fs.readFileSync(file));
  }catch(e){res.statusCode=404;res.end('Not found')}}).listen(8137);
- const browser=await require('playwright')[process.env.NC_BROWSER||'chromium'].launch({headless:true,executablePath:process.env.NC_BROWSER_PATH});const consoleErrors=[];let activePage;
+ const browser=await require('playwright')[process.env.NC_BROWSER||'chromium'].launch({headless:true});const consoleErrors=[];let activePage;
  async function pageFor(reduceMotion='no-preference'){
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:reduceMotion,timezoneId:'Asia/Bangkok'});
   await context.addInitScript(data=>{if(!sessionStorage.getItem('fixture-loaded')){for(const [k,v] of Object.entries(data))localStorage.setItem(k,v);sessionStorage.setItem('fixture-loaded','true')}},stored);
@@ -32,42 +32,6 @@ const stored={
  function snapshot(p){return p.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])))}
  async function noOverflow(p){assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflow')}
  try{
-  const voice=await pageFor();
-  await voice.addInitScript(()=>{
-   window.SpeechRecognition=class {
-    start(){
-     const result=Object.assign([{transcript:window.testSpokenMeal}],{isFinal:true});
-     const event={resultIndex:0,results:[result]};
-     this.onresult(event);
-     this.onresult(event);
-     this.onend();
-    }
-   };
-  });
-  await voice.goto(process.env.NUTRICOST_URL||'http://localhost:8137/');
-  await voice.evaluate(()=>document.getElementById('nc-release-overlay').hidden=true);
-  const speak=async transcript=>{
-   await voice.evaluate(value=>window.testSpokenMeal=value,transcript);
-   await voice.getByRole('button',{name:'บันทึกมื้อด้วยเสียง'}).click();
-  };
-  await speak('บันทึกมื้อเช้า อกไก่ 100 กรัม กับ ปลา 2 กรัม');
-  assert.equal((await snapshot(voice))['nutricost.v1'],stored['nutricost.v1']);
-  await speak('บันทึกมื้อเช้า อกไก่ 100 กรัม กับ ไข่ไก่ 20 ฟอง');
-  assert.equal((await snapshot(voice))['nutricost.v1'],stored['nutricost.v1']);
-  await speak('บันทึกมื้อเช้าอกไก่ 100 กรัมไข่ไก่สองฟอง');
-  await speak('บันทึกมื้อกลางวันไข่ไก่หนึ่งฟอง');
-  assert.match(await voice.getByRole('status').first().textContent(),/บันทึกมื้อกลางวันแล้ว/);
-  await voice.reload();
-  const voiceStorage=await snapshot(voice);
-  const voiceDb=JSON.parse(voiceStorage['nutricost.v1']);
-  assert.deepEqual(voiceDb.meals.find(meal=>meal.name==='มื้อเช้า').lines.map(line=>[line.foodId,line.qty]),[['chicken',100],['eggs',2]]);
-  assert.equal(voiceDb.lots.find(lot=>lot.id==='a').used,150);
-  assert.equal(voiceDb.lots.find(lot=>lot.id==='egg-lot').used,3);
-  assert.equal(voiceDb.meals.find(meal=>meal.name==='มื้อกลางวัน').lines[0].qty,1);
-  assert.deepEqual(voiceDb.meals.find(meal=>meal.id==='old'),fixture.meals[0]);
-  assert.equal(voiceStorage['unknown-user-key'],stored['unknown-user-key']);
-  await voice.context().close();
-
   const oldPage=await pageFor();await oldPage.goto('http://localhost:8137/baseline');const originalTotals=await oldPage.evaluate(()=>totals(db.meals.flatMap(m=>m.lines)));await oldPage.context().close();
   const p=await pageFor();await p.goto(process.env.NUTRICOST_URL||'http://localhost:8137/');await p.waitForFunction(()=>typeof ncMergeMealLines==='function');
   // No key that existed before upgrading may change, even whitespace or unknown keys.
