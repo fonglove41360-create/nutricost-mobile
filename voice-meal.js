@@ -11,70 +11,184 @@
   status.setAttribute('role', 'status');
   const area = document.createElement('div');
   area.className = 'card';
-  area.append(button, status);
+  const example = 'บันทึกมื้อเช้า อกไก่ดิบ 100 กรัม กับไข่ไก่ 2 ฟอง';
+  const transcript = document.createElement('p');
+  const fallback = document.createElement('details');
+  fallback.innerHTML = `<summary>ใช้ไมค์บนแป้นพิมพ์ iPhone</summary>
+    <p>แตะช่องคำสั่ง แล้วแตะไมค์บนแป้นพิมพ์ พูดคำสั่งและตรวจข้อความก่อนบันทึก</p>
+    <form><label for="voice-command">คำสั่งบันทึกมื้อ</label>
+    <input id="voice-command" type="text" autocomplete="off" required>
+    <button type="submit" class="btn">บันทึกมื้ออาหาร</button></form>`;
+  const field = fallback.querySelector('input');
+  field.placeholder = example;
+  area.append(button, status, transcript, fallback);
   document.querySelector('main').before(area);
 
+  const spokenNumbers = new Map(
+    'ศูนย์ หนึ่ง สอง สาม สี่ ห้า หก เจ็ด แปด เก้า สิบ'.split(' ').map((word, value) => [word, value])
+  );
+  const quantitySource = '\\d+(?:\\.\\d+)?|' + [...spokenNumbers.keys()].join('|');
+  const quantityPattern = new RegExp('^(.+?)(' + quantitySource + ')([^\\d]+?)$');
+  const escapePattern = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const alternatives = values => [...new Set(values)].filter(Boolean)
+    .sort((a, b) => b.length - a.length).map(escapePattern).join('|');
+
+  function splitItems(text) {
+    const names = alternatives(db.foods.map(entry => normalize(entry.name)));
+    if (!names) return [normalize(text)];
+    const units = alternatives(['กรัม', 'ก.', 'ฟ.', ...db.foods.map(entry => normalize(unit(entry)))]);
+    const implicitBoundary = new RegExp(
+      '(' + quantitySource + ')(' + units + ')(?=(?:' + names + ')(?:' + quantitySource + '))', 'g'
+    );
+    return normalize(text).replace(implicitBoundary, '$1$2,').split(/กับ|และ|[,，+]/);
+  }
+
   function record(text) {
-    if (localStorage.getItem(KEY) !== lastSavedData) throw Error('ข้อมูลคลังเปลี่ยนแล้ว กรุณาเปิด NutriCost ใหม่ก่อนบันทึก');
     const command = text.replace(/[๐-๙]/g, digit => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(digit))).trim();
     if (!command.startsWith('บันทึก')) throw Error('เริ่มคำสั่งด้วยคำว่า “บันทึก”');
     const spoken = command.slice('บันทึก'.length).trim();
     const meal = spoken.match(meals);
     if (!meal) throw Error('ระบุชื่อมื้อก่อนรายการอาหาร เช่น “บันทึกมื้อเช้า”');
-    const items = spoken.slice(meal[0].length).trim().split(/\s*(?:กับ|และ|[,，+])\s*/);
-    const requested = new Map();
-    for (const item of items) {
-      const match = item.match(/^(.+?)\s*(\d+(?:\.\d+)?)\s*([^\d]+?)\s*$/);
+    const items = splitItems(spoken.slice(meal[0].length)).map(item => {
+      const match = item.match(quantityPattern);
       if (!match) throw Error('ระบุชื่อ ปริมาณ และหน่วยของทุกรายการ');
-      const [, name, quantity, spokenUnit] = match;
-      const qty = Number(quantity);
+      const [, food, quantity, unit] = match;
+      return { food, qty: spokenNumbers.get(quantity) ?? Number(quantity), unit };
+    });
+    return recordItems(meal[1], items);
+  }
+
+  function recordItems(meal, items) {
+    if (localStorage.getItem(KEY) !== lastSavedData) throw Error('ข้อมูลคลังเปลี่ยนแล้ว กรุณาเปิด NutriCost ใหม่ก่อนบันทึก');
+    const requested = new Map();
+    for (const { food: name, qty, unit: spokenUnit } of items) {
       if (!Number.isFinite(qty) || qty <= 0) throw Error('ปริมาณต้องมากกว่า 0');
       const candidates = db.foods.filter(entry => normalize(entry.name) === normalize(name));
       if (candidates.length !== 1) throw Error('ระบุชื่อวัตถุดิบในคลังให้ตรงและไม่ซ้ำกัน: ' + name.trim());
       const entry = candidates[0];
       if (canonicalUnit(unit(entry)) !== canonicalUnit(spokenUnit)) throw Error('หน่วยในคลังของ ' + entry.name + ' คือ ' + unit(entry));
       const total = (requested.get(entry.id) || 0) + qty;
-      if (total > stock(entry.id) + 1e-7) throw Error('สต็อกไม่พอสำหรับ ' + entry.name);
+      const available = stock(entry.id);
+      if (total > available + 1e-7) throw Error(
+        'สต็อก ' + entry.name + ' เหลือ ' + num(available) + ' ' + unit(entry) + ' แต่สั่ง ' + num(total) + ' ' + unit(entry)
+      );
       requested.set(entry.id, total);
     }
     if (draft.length) throw Error('กรุณาจัดการมื้อที่กำลังแก้ไขก่อนบันทึกด้วยเสียง');
     const previous = { draft, mealDate, mealName };
     draft = Array.from(requested, ([foodId, qty]) => ({ foodId, qty }));
     mealDate = localDate();
-    mealName = meal[1];
+    mealName = meal;
     // Use the existing save and stock-allocation path, independently of the form.
     const saved = commitMeal({ useForm: false, notify: false });
     if (!saved) {
       ({ draft, mealDate, mealName } = previous);
       throw Error('บันทึกมื้ออาหารไม่สำเร็จ');
     }
-    return 'บันทึก' + meal[1] + 'แล้ว — ' + Array.from(requested, ([id, qty]) => food(id).name + ' ' + num(qty) + ' ' + unit(food(id))).join(' และ ');
+    return 'บันทึก' + meal + 'แล้ว — ' + Array.from(requested, ([id, qty]) => food(id).name + ' ' + num(qty) + ' ' + unit(food(id))).join(' และ ');
   }
+
+  function submitCommand(command) {
+    transcript.textContent = 'คำสั่งที่ได้รับ: ' + command;
+    try {
+      status.textContent = record(command);
+      return true;
+    } catch (error) {
+      status.textContent = error.message;
+      return false;
+    }
+  }
+
+  fallback.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    if (submitCommand(field.value)) field.value = '';
+  };
 
   if (!Recognition) {
     button.disabled = true;
-    status.textContent = 'เบราว์เซอร์นี้ยังไม่รองรับการรับคำสั่งเสียง';
+    status.textContent = 'หน้านี้เปิดไมค์โดยตรงไม่ได้ ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง';
+    fallback.open = true;
     return;
   }
+
+  const errors = {
+    'not-allowed': 'ไม่ได้รับสิทธิ์ใช้ไมค์ในหน้านี้ ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง',
+    'service-not-allowed': 'เบราว์เซอร์ไม่อนุญาตให้ถอดเสียง ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง',
+    'audio-capture': 'เปิดไมค์ไม่สำเร็จ ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง',
+    'no-speech': 'ยังไม่ได้ยินคำสั่ง ลองพูดใหม่หลังเห็นข้อความ “กำลังฟัง”',
+    'network': 'บริการถอดเสียงเชื่อมต่อไม่ได้ ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง',
+  };
+
   button.onclick = () => {
-    const recognition = new Recognition();
-    recognition.lang = 'th-TH';
-    recognition.interimResults = false;
-    recognition.continuous = false;
-    button.disabled = true;
-    status.textContent = 'พูด เช่น “บันทึกมื้อเช้า อกไก่ดิบ 100 กรัม กับไข่ไก่ 2 ฟอง”';
-    recognition.onresult = event => {
-      recognition.onresult = null;
-      const transcript = event.results[0][0].transcript;
-      try { status.textContent = record(transcript); }
-      catch (error) { status.textContent = error.message; }
-    };
-    recognition.onerror = () => { status.textContent = 'รับเสียงไม่สำเร็จ กรุณาตรวจสิทธิ์ไมโครโฟนแล้วลองอีกครั้ง'; };
-    recognition.onend = () => { button.disabled = false; };
-    try { recognition.start(); }
-    catch {
+    let recognition;
+    let finished = false;
+    let receivedFinal = false;
+    let timeout;
+    const finish = () => {
+      finished = true;
+      clearTimeout(timeout);
       button.disabled = false;
-      status.textContent = 'เปิดไมโครโฟนไม่สำเร็จ';
+    };
+    button.disabled = true;
+    transcript.textContent = '';
+    field.value = '';
+    status.textContent = 'กำลังขอเปิดไมค์…';
+    try {
+      recognition = new Recognition();
+      recognition.lang = 'th-TH';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.onstart = () => {
+        if (!finished) status.textContent = 'กำลังฟัง… พูดว่า “' + example + '”';
+      };
+      recognition.onresult = event => {
+        if (finished || receivedFinal) return;
+        const result = event.results[event.resultIndex];
+        const command = result?.[0]?.transcript?.trim();
+        if (!command) return;
+        if (!result.isFinal) {
+          transcript.textContent = 'กำลังถอดเสียง: ' + command;
+          return;
+        }
+        receivedFinal = true;
+        clearTimeout(timeout);
+        // A single-shot session normally ends itself. Wait for the microphone
+        // to release before allowing another tap.
+        timeout = setTimeout(() => {
+          if (finished) return;
+          try { recognition.abort(); }
+          finally { finish(); }
+        }, 3000);
+        if (!submitCommand(command)) {
+          field.value = command;
+          fallback.open = true;
+        }
+      };
+      recognition.onerror = event => {
+        if (finished) return;
+        finish();
+        if (receivedFinal) return;
+        status.textContent = errors[event.error] || 'ถอดเสียงไม่สำเร็จ ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง';
+        fallback.open = true;
+      };
+      recognition.onend = () => {
+        if (finished) return;
+        finish();
+        if (receivedFinal) return;
+        status.textContent = 'ไมค์หยุดแล้วโดยยังไม่ได้รับคำสั่ง ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง';
+        fallback.open = true;
+      };
+      timeout = setTimeout(() => {
+        finish();
+        status.textContent = 'รอคำสั่งนานเกินไป ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง';
+        fallback.open = true;
+        recognition.abort();
+      }, 15000);
+      recognition.start();
+    } catch {
+      finish();
+      status.textContent = 'เปิดไมค์ไม่สำเร็จ ลองใช้ไมค์บนแป้นพิมพ์ด้านล่าง';
+      fallback.open = true;
     }
   };
 })();
