@@ -226,9 +226,10 @@ function ncMergeMealLines(lines){
 
  };
  const previousCommit=commitMeal;
- commitMeal=function(){
-  const before=JSON.stringify(db.meals);previousCommit();
+ commitMeal=function(options){
+  const before=JSON.stringify(db.meals);const saved=previousCommit(options);
   if(before!==JSON.stringify(db.meals)){mealQuery='';chosenFood='';show('dashboard');celebrate();toast('บันทึกมื้ออาหารแล้ว พร้อมปรับยอดคลัง')}
+  return saved;
  };
  // Retain favorites and statistics on the latest home renderer.
  const oldDashboard=drawDashboard;
