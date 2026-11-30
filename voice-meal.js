@@ -34,11 +34,9 @@
     .sort((a, b) => b.length - a.length).map(escapePattern).join('|');
 
   function splitItems(text) {
-    const names = alternatives(db.foods.map(entry => normalize(entry.name)));
-    if (!names) return [normalize(text)];
     const units = alternatives(['กรัม', 'ก.', 'ฟ.', ...db.foods.map(entry => normalize(unit(entry)))]);
     const implicitBoundary = new RegExp(
-      '(' + quantitySource + ')(' + units + ')(?=(?:' + names + ')(?:' + quantitySource + '))', 'g'
+      '(' + quantitySource + ')(' + units + ')(?!กับ|และ)(?=[^0-9,，+]+?(?:' + quantitySource + '))', 'g'
     );
     return normalize(text).replace(implicitBoundary, '$1$2,').split(/กับ|และ|[,，+]/);
   }
