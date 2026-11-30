@@ -2,6 +2,7 @@
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const meals = /^(มื้อเช้า|มื้อกลางวัน|มื้อเย็น|ของว่าง|มื้อ [123]|หลังออกกำลังกาย)\s*/;
   const normalize = value => value.normalize('NFC').toLowerCase().replace(/\s+/g, '');
+  const ingredientKey = value => normalize(value).replace(/^(?:\p{Extended_Pictographic}|[\uFE0F\u200D])+/u, '');
   const canonicalUnit = value => ({ 'กรัม': 'g', 'ก.': 'g', 'ฟ.': 'ฟอง' })[normalize(value)] || normalize(value);
   const button = document.createElement('button');
   button.type = 'button';
@@ -61,9 +62,12 @@
     const requested = new Map();
     for (const { food: name, qty, unit: spokenUnit } of items) {
       if (!Number.isFinite(qty) || qty <= 0) throw Error('ปริมาณต้องมากกว่า 0');
-      const candidates = db.foods.filter(entry => normalize(entry.name) === normalize(name));
-      if (candidates.length !== 1) throw Error('ระบุชื่อวัตถุดิบในคลังให้ตรงและไม่ซ้ำกัน: ' + name.trim());
-      const entry = candidates[0];
+      const candidates = db.foods.filter(entry => ingredientKey(entry.name) === ingredientKey(name));
+      const inStock = candidates.filter(entry => stock(entry.id) > 0);
+      const matches = inStock.length ? inStock : candidates;
+      if (!matches.length) throw Error('ไม่พบวัตถุดิบชื่อ ' + name.trim());
+      if (matches.length !== 1) throw Error('พบชื่อ ' + name.trim() + ' มากกว่าหนึ่งรายการ กรุณาเลือกจากหน้ามื้ออาหาร');
+      const [entry] = matches;
       if (canonicalUnit(unit(entry)) !== canonicalUnit(spokenUnit)) throw Error('หน่วยในคลังของ ' + entry.name + ' คือ ' + unit(entry));
       const total = (requested.get(entry.id) || 0) + qty;
       const available = stock(entry.id);
