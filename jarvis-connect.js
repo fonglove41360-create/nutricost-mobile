@@ -12,7 +12,15 @@
   document.querySelector('main').before(area);
   const button = area.querySelector('button');
   const status = area.querySelector('p');
+  const storageKey = 'nutricost.jarvis.device.v1';
   let popup, session, expiry, timer;
+  if (localStorage.getItem(storageKey)) button.textContent = 'เปิดการเชื่อมต่อ JARVIS';
+  const disconnect = document.createElement('button');
+  disconnect.type = 'button';
+  disconnect.className = 'btn secondary';
+  disconnect.textContent = 'ยกเลิกการเชื่อมต่อ JARVIS';
+  disconnect.hidden = true;
+  area.append(disconnect);
   const pending = new Map();
 
   function request(body) {
@@ -26,7 +34,7 @@
       pending.set(requestId, response => {
         clearTimeout(timeout);
         if (response.status === 200) resolve(response.data);
-        else reject(Error('JARVIS เชื่อมต่อไม่สำเร็จ'));
+        else reject(Object.assign(Error('JARVIS เชื่อมต่อไม่สำเร็จ'), { status: response.status }));
       });
       popup.postMessage({ type: 'nutricost-request', requestId, body }, bridge);
     });
@@ -76,18 +84,27 @@
     popup?.close();
     popup = null;
     button.disabled = false;
-    button.textContent = 'เชื่อม JARVIS กับคลังนี้';
+    disconnect.hidden = true;
+    button.textContent = localStorage.getItem(storageKey) ? 'เปิดการเชื่อมต่อ JARVIS' : 'เชื่อม JARVIS กับคลังนี้';
     status.textContent = message;
   }
 
   async function poll(active) {
     if (active !== session) return;
-    if (Date.now() >= active.expiresAt || popup?.closed) {
+    if (popup?.closed) {
       reset('การเชื่อมต่อ JARVIS สิ้นสุดแล้ว');
       return;
     }
     try {
-      if (!document.hidden && !draft.length) {
+      if (!document.hidden && !active.linked) {
+        const state = await request({ action: 'resume', token: active.token });
+        if (active !== session) return;
+        if (state.linked) {
+          active.linked = true;
+          status.textContent = 'เชื่อมบัญชีแล้ว สั่ง JARVIS ได้โดยไม่ต้องใช้รหัส';
+        }
+      }
+      if (active.linked && !document.hidden && !draft.length) {
         const command = await request({ action: 'claim', token: active.token });
         if (active !== session) return;
         if (command) {
@@ -99,7 +116,12 @@
           await request({ action: 'receipt', token: active.token, id: command.id, receipt: receipt.slice(0, 16000) });
         }
       }
-    } catch {
+    } catch (error) {
+      if (active === session && error.status === 403) {
+        localStorage.removeItem(storageKey);
+        reset('การเชื่อมต่อหมดอายุหรือถูกยกเลิก');
+        return;
+      }
       if (active === session) status.textContent = 'JARVIS ขาดการเชื่อมต่อชั่วคราว กำลังลองใหม่';
     }
     if (active === session) timer = setTimeout(() => poll(active), 2000);
@@ -116,26 +138,46 @@
     if (event.data?.type !== 'nutricost-ready' || session) return;
     clearTimeout(expiry);
     try {
-      session = await request({ action: 'pair' });
-      button.disabled = false;
-      button.textContent = 'ยกเลิกการเชื่อมต่อ JARVIS';
-      status.textContent = 'รหัสจับคู่ ' + session.code + ' · ใช้ได้ 15 นาที';
+      const token = localStorage.getItem(storageKey);
+      if (token) {
+        try {
+          session = { ...(await request({ action: 'resume', token })), token };
+        } catch (error) {
+          if (error.status !== 403) throw error;
+          localStorage.removeItem(storageKey);
+          reset('การเชื่อมต่อเดิมหมดอายุ กรุณาเชื่อมใหม่');
+          return;
+        }
+      } else {
+        session = await request({ action: 'pair' });
+        localStorage.setItem(storageKey, session.token);
+      }
+      disconnect.hidden = false;
+      button.textContent = 'JARVIS เปิดอยู่';
+      status.textContent = session.linked ? 'เชื่อมบัญชีแล้ว สั่ง JARVIS ได้โดยไม่ต้องใช้รหัส'
+        : 'รหัสยืนยันครั้งแรก ' + session.code + ' · ใช้ได้ 15 นาที';
       poll(session);
     } catch (error) {
       reset(error.message);
     }
   });
 
-  button.onclick = async () => {
-    if (session) {
-      const token = session.token;
-      session = null;
-      button.disabled = true;
-      try { await request({ action: 'close', token }); }
-      finally { reset('หยุดรับคำสั่งจาก JARVIS แล้ว'); }
-      return;
+  disconnect.onclick = async () => {
+    if (!session) return;
+    disconnect.disabled = true;
+    try {
+      await request({ action: 'close', token: session.token });
+      localStorage.removeItem(storageKey);
+      reset('ยกเลิกการเชื่อมต่อ JARVIS แล้ว');
+    } catch (error) {
+      status.textContent = 'ยกเลิกการเชื่อมต่อไม่สำเร็จ · ' + error.message;
+    } finally {
+      disconnect.disabled = false;
     }
-    if (!confirm('อนุญาตให้ JARVIS ขออ่านสต็อกและส่งคำสั่งบันทึกมื้อจริงในคลังนี้เป็นเวลา 15 นาทีหรือไม่')) return;
+  };
+
+  button.onclick = () => {
+    if (!localStorage.getItem(storageKey) && !confirm('อนุญาตให้ JARVIS อ่านสต็อกและบันทึกมื้อในคลังนี้จนกว่าจะยกเลิกการเชื่อมต่อหรือไม่')) return;
     popup = window.open(bridge + '/nutricost-connect/', '_blank');
     if (!popup) {
       status.textContent = 'เปิดแท็บจับคู่ไม่ได้ กรุณาอนุญาตให้เปิดแท็บใหม่';
