@@ -1362,7 +1362,9 @@ drawDashboard=function(){
 })();
 </script><style id="nc-meal-presets-style">
 .nc-presets{margin:14px 0 20px;padding:17px;border:1px solid var(--nc-border);border-radius:22px;background:var(--nc-panel);color:var(--nc-text);box-shadow:0 8px 22px #223e3210}
-.nc-presets h3{margin:0 0 6px;color:var(--nc-text);font-size:19px}
+.nc-presets{padding:0;margin:10px 0 14px}
+.nc-presets>summary{padding:10px 14px;min-height:44px;color:var(--nc-text);font-weight:700;font-size:14px}
+.nc-presets-body{padding:0 14px 14px}
 .nc-presets p{font-size:12px;color:var(--nc-muted);margin:4px 0 12px}
 .nc-preset-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-top:1px solid var(--nc-border)}
 .nc-preset-row strong{display:block;color:var(--nc-text);font-size:14px}
@@ -1379,19 +1381,20 @@ const KEY='nutricost.meal.presets.v1';
 function presets(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 function store(items){localStorage.setItem(KEY,JSON.stringify(items))}
 let editing=null;
-function showPresets(){
+function showPresets(wasOpen){
  if(!ncFeatureEnabled('presets',true))return;
  const root=document.getElementById('meals');if(!root)return;
  root.querySelector('#nc-presets')?.remove();
- const panel=document.createElement('section');panel.id='nc-presets';panel.className='nc-presets';
+ const panel=document.createElement('details');panel.id='nc-presets';panel.className='nc-presets';
+ panel.open=Boolean(wasOpen||editing!==null);
  const items=presets();
- panel.innerHTML='<h3>🍱 มื้ออาหารประจำ</h3><p>เก็บชุดวัตถุดิบที่กินบ่อย เลือกใช้ซ้ำได้โดยไม่ต้องกรอกใหม่ · ยังไม่หักสต็อกจนกว่าจะบันทึกมื้อจริง</p>'+
+ panel.innerHTML='<summary>มื้ออาหารประจำ</summary><div class="nc-presets-body">'+
  (items.length?items.map((x,i)=>{
  const valid=x.lines.filter(l=>food(l.foodId));
  const t=totals(valid);
  return '<div class="nc-preset-row"><div><strong>'+esc(x.name)+'</strong><small>'+valid.length+' วัตถุดิบ · '+num(t.k)+' kcal · โปรตีน '+num(t.p)+' g</small></div><div class="nc-preset-buttons"><button data-preset-use="'+i+'">ใช้มื้อนี้</button><button data-preset-edit="'+i+'">แก้ไข</button><button data-preset-delete="'+i+'">ลบ</button></div></div>';
  }).join(''):'<p>ยังไม่มีมื้อประจำ ลองเพิ่มวัตถุดิบในมื้อด้านล่างแล้วกดบันทึกเป็นมื้อประจำ</p>')+
- '<label for="nc-preset-name">ชื่อมื้อประจำ</label><input id="nc-preset-name" maxlength="80" placeholder="เช่น ข้าวไก่ไข่ต้มประจำวัน" value="'+(editing!==null&&items[editing]?esc(items[editing].name):'')+'"><button type="button" class="nc-preset-save" id="nc-preset-save">'+(editing!==null?'บันทึกการแก้ไขมื้อประจำ':'＋ บันทึกชุดวัตถุดิบปัจจุบันเป็นมื้อประจำ')+'</button>';
+ '<label for="nc-preset-name">ชื่อมื้อประจำ</label><input id="nc-preset-name" maxlength="80" placeholder="เช่น ข้าวไก่ไข่ต้มประจำวัน" value="'+(editing!==null&&items[editing]?esc(items[editing].name):'')+'"><button type="button" class="nc-preset-save" id="nc-preset-save">'+(editing!==null?'บันทึกการแก้ไขมื้อประจำ':'＋ บันทึกชุดวัตถุดิบปัจจุบันเป็นมื้อประจำ')+'</button></div>';
  const heading=root.querySelector('.nc-meal-v3-head')||root.querySelector('h2');if(heading)heading.insertAdjacentElement('afterend',panel);else root.prepend(panel);
  panel.addEventListener('click',e=>{
  const button=e.target.closest('button');if(!button)return;
@@ -1411,7 +1414,7 @@ function showPresets(){
  if(missing.length)return alert('มีวัตถุดิบในสูตรที่ถูกลบออกจากรายการแล้ว กรุณาจัดการวัตถุดิบก่อน');
  if(draft.length&&!confirm('แทนที่รายการวัตถุดิบที่กำลังจัดมื้ออยู่ด้วยสูตรนี้?'))return;
  draft=item.lines.map(l=>({foodId:l.foodId,qty:Number(l.qty)}));
- if(attr==='edit')editing=i;else editing=null;
+ if(attr==='edit')editing=i;else{editing=null;panel.open=false}
  drawMeals();
  if(attr==='use'){
   const shortage=item.lines.filter(l=>item.lines.filter(x=>x.foodId===l.foodId).reduce((sum,x)=>sum+Number(x.qty),0)>stock(l.foodId)+1e-7);
@@ -1420,7 +1423,11 @@ function showPresets(){
  });
 }
 const oldDraw=drawMeals;
-drawMeals=function(){oldDraw();showPresets()};
+drawMeals=function(){
+ const wasOpen=document.getElementById('nc-presets')?.open;
+ oldDraw();
+ showPresets(wasOpen);
+};
 })();
 </script><script>(function(){let left=0;document.addEventListener('click',e=>{const b=e.target.closest('#catalog .chips button[data-group]');if(b){const c=b.closest('.chips');if(c)left=c.scrollLeft;requestAnimationFrame(()=>{const n=document.querySelector('#catalog .chips');if(n)n.scrollLeft=left})}},true);const root=document.getElementById('catalog');if(root)new MutationObserver(()=>{const n=root.querySelector('.chips');if(n&&Math.abs(n.scrollLeft-left)>2)n.scrollLeft=left}).observe(root,{childList:true});})();</script><style>
 /* Inventory purchase form: compact, legible mobile layout */
