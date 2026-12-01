@@ -524,7 +524,7 @@ drawCatalog=function(){
  if(form){
  const group=form.querySelector('#newGroup');
  if(group){
- if(group.previousElementSibling?.tagName==='LABEL')group.previousElementSibling.hidden=true;
+ if(group.previousElementSibling?.tagName==='LABEL')group.previousElementSibling.remove();
  group.hidden=true;
  group.style.display='none';
  const wrap=document.createElement('div');
