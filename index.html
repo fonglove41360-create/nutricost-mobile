@@ -1594,23 +1594,11 @@ main{padding-top:calc(8px + env(safe-area-inset-top, 0px))}
 .nc-food-row-meta{text-align:right}
 .nc-food-list{display:grid;gap:5px;list-style:none;padding:0;margin:10px 0}
 .nc-meal-section{margin:20px 0}
-.nc-today-meal,.nc-weight-card{background:var(--nc-panel);border:1px solid var(--nc-border);border-radius:16px;padding:12px;margin:8px 0}
+.nc-today-meal{background:var(--nc-panel);border:1px solid var(--nc-border);border-radius:16px;padding:12px;margin:8px 0}
 .nc-today-meal summary{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--nc-text);min-height:28px}
 .nc-today-meal summary small{color:var(--nc-muted);white-space:nowrap}
 .nc-today-meal summary strong:before{content:'›';display:inline-block;margin-right:8px}
 .nc-today-meal[open] summary strong:before{transform:rotate(90deg)}
-.nc-weight-card{padding:14px}
-.nc-weight-card h3{margin:0}
-.nc-weight-card form{display:flex;align-items:end;gap:8px;margin:8px 0}
-.nc-weight-card form label{flex:1;min-width:0;margin:0;color:var(--nc-muted)}
-.nc-weight-card form input{display:block;margin-top:3px}
-.nc-weight-card form .btn{flex-shrink:0;padding:8px 12px}
-.nc-weight-summary{margin:8px 0;display:flex;gap:6px 12px;flex-wrap:wrap;font-size:13px;color:var(--nc-muted)}
-.nc-weight-summary b{color:var(--nc-text)}
-.nc-weight-card progress{display:block;width:100%;height:9px;accent-color:var(--nc-accent)}
-.nc-weight-card details{margin-top:10px}
-.nc-weight-history{padding:0;list-style:none}
-.nc-weight-history li{padding:5px 0;border-bottom:1px solid var(--nc-border)}
 /* Daily macro totals */
 .nc-home-macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#fff;border:1px solid #edf0f4;border-radius:20px;padding:16px 8px;margin:14px 0 25px;box-shadow:0 6px 18px #11182714}
 .nc-home-macro{min-width:0;text-align:center}
@@ -1633,55 +1621,6 @@ function mealFoodRow(line){
 function mealFoodList(lines){
  return '<ul class="nc-food-list">'+lines.map(line=>'<li>'+mealFoodRow(line)+'</li>').join('')+'</ul>';
 }
-function weightProgress(start,target,current){
- if(start==null||target==null||current==null)return null;
- if(start===target)return current===target?100:0;
- return Math.min(100,Math.max(0,(current-start)/(target-start)*100));
-}
-function renderWeightCard(){
- const root=document.getElementById('nc-weight-card');
- const profile=db.weightTracking||{};
- const entries=Array.isArray(profile.entries)?profile.entries:[];
- const latest=entries[0]?.kg;
- const percent=weightProgress(profile.start,profile.target,latest);
- const reached=percent===100;
- const progress=percent===null?'':`<div class="nc-weight-summary"><b>${reached?'ถึงเป้าหมายแล้ว · 100%':'ไปถึงเป้าหมาย '+num(percent)+'%'}</b>${reached?'':'<span>ห่างจากเป้า '+num(Math.abs(profile.target-latest))+' กก.</span>'}</div><progress max="100" value="${percent}" aria-label="ความคืบหน้าเป้าหมายน้ำหนัก"></progress>`;
- root.innerHTML=`<h3>น้ำหนักของฉัน</h3>
-  <div class="nc-weight-summary"><span>ล่าสุด <b>${latest==null?'—':num(latest)+' กก.'}</b></span><span>เป้าหมาย <b>${profile.target==null?'—':num(profile.target)+' กก.'}</b></span></div>
-  ${progress}
-  <form id="nc-weight-log"><label for="nc-weight-today">น้ำหนักวันนี้ (กก.)<input id="nc-weight-today" type="number" step="0.1" min="0.1" inputmode="decimal" required></label><button class="btn small" type="submit">บันทึก</button></form>
-  <details id="nc-weight-target-options"><summary>${profile.target==null?'ตั้งเป้าหมายน้ำหนัก':'แก้ไขเป้าหมายน้ำหนัก'}</summary>
-   <form id="nc-weight-target"><label for="nc-weight-goal">เป้าหมาย (กก.)<input id="nc-weight-goal" type="number" step="0.1" min="0.1" inputmode="decimal" value="${esc(profile.target??'')}" required></label><button class="btn secondary small" type="submit">บันทึกเป้าหมาย</button></form>
-  </details>
-  ${entries.length?'<details><summary>ประวัติน้ำหนัก</summary><ul class="nc-weight-history">'+entries.map(x=>'<li class="row"><time>'+esc(x.date)+'</time><b>'+num(x.kg)+' กก.</b></li>').join('')+'</ul></details>':''}
-  <div class="sub" role="status"></div>`;
- root.querySelector('#nc-weight-log').onsubmit=e=>{
-  e.preventDefault();
-  const kg=root.querySelector('#nc-weight-today').valueAsNumber;
-  if(!Number.isFinite(kg)||kg<=0)return;
-  const date=localDate();
-  const nextEntries=[{date,kg},...entries.filter(x=>x.date!==date)].sort((a,b)=>b.date.localeCompare(a.date));
-  const latestKg=nextEntries[0].kg;
-  const start=profile.target==null?null:(profile.start??latestKg);
-  persistWeight({...profile,start,entries:nextEntries},'บันทึกน้ำหนักแล้ว','#nc-weight-today');
- };
- root.querySelector('#nc-weight-target').onsubmit=e=>{
-  e.preventDefault();
-  const target=root.querySelector('#nc-weight-goal').valueAsNumber;
-  if(!Number.isFinite(target)||target<=0)return;
-  const start=target===profile.target?profile.start:(latest??null);
-  persistWeight({...profile,start,target,entries},'บันทึกเป้าหมายแล้ว','#nc-weight-target-options summary');
- };
- function persistWeight(next,message,focusSelector){
-  const previous=db.weightTracking;
-  db.weightTracking=next;
-  try{save()}catch(e){if(previous===undefined)delete db.weightTracking;else db.weightTracking=previous;return}
-  renderWeightCard();
-  root.querySelector(focusSelector).focus();
-  root.querySelector('[role=status]').textContent=message;
- }
-}
-
 // A single home renderer replaces the accumulated dashboard render chain.
 (function(){
  const tabIcons={dashboard:'dashboard',meals:'meal',inventory:'stock',catalog:'search',settings:'settings'};
@@ -1737,10 +1676,8 @@ function renderWeightCard(){
     <div class="row"><h3>มื้ออาหารวันนี้</h3><button class="btn small" onclick="ncEasyOpen(0)">＋ เพิ่มมื้อ</button></div>
     ${mealCards||'<p class="sub">วันนี้ยังไม่มีมื้ออาหารที่บันทึก</p>'}
    </section>
-   <section class="nc-weight-card" id="nc-weight-card"></section>
    <div class="card row"><div><strong>${ncUiIcon('stock')} คลังพร้อมใช้</strong><p>${db.foods.filter(f=>stock(f.id)>0).length} วัตถุดิบคงเหลือ</p></div><button class="btn secondary small" onclick="show('inventory')">ดูคลัง →</button></div>
   </div>`;
-  renderWeightCard();
  };
  show(tab);
 })();
