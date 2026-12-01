@@ -42,7 +42,7 @@ const stored={
   assert.equal(await p.locator('#nc-period').count(),1,'statistics retained');
   await navigate(p,'settings');assert.equal(await p.locator('#nc-sound-switch').count(),1);assert.equal(await p.locator('.nc-theme-button').count(),1);
   await p.locator('[data-feature=presets]').uncheck();await navigate(p,'meals');assert.equal(await p.locator('#nc-presets').count(),0);assert.equal((await snapshot(p))['nutricost.meal.presets.v1'],stored['nutricost.meal.presets.v1']);
-  await navigate(p,'settings');await p.locator('[data-feature=presets]').check();await navigate(p,'meals');assert.equal(await p.locator('#nc-presets').count(),1);await p.locator('#mealName').selectOption('มื้อเที่ยง');assert.equal(await p.locator('#mealName').inputValue(),'มื้อเที่ยง');await p.locator('#mealName').selectOption('มื้อเช้า');
+  await navigate(p,'settings');await p.locator('[data-feature=presets]').check();await navigate(p,'meals');assert.equal(await p.locator('#nc-presets').count(),1);await p.locator('.nc-meal-select summary').click();await p.locator('[data-meal-choice="มื้อเที่ยง"]').click();assert((await p.locator('.nc-meal-select summary').innerText()).includes('มื้อเที่ยง'));await p.locator('.nc-meal-select summary').click();await p.locator('[data-meal-choice="มื้อเช้า"]').click();
   // Picker searches immediately, and only in-stock categories appear.
   assert(!(await p.locator('.nc-picker-groups').innerText()).includes('ผัก'));
   await p.locator('#nc-meal-query').fill('ไข่');assert.equal(await p.locator('.nc-picker-food').count(),1);await p.locator('.nc-picker-food').click();assert.equal(await p.locator('#eatQty').evaluate(el=>el===document.activeElement),true);assert((await p.locator('.nc-selected-food').innerText()).includes('ฟอง'));

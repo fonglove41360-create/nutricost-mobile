@@ -1180,7 +1180,7 @@ drawMeals=function(){
  const safe=s=>esc(String(s??''));
  const lines=draft.map((d,i)=>'<div class="nc-meal-v3-line">'+mealFoodRow({...d,cost:estimate(d.foodId,d.qty)})+'<button type="button" class="nc-meal-v3-remove" onclick="draft.splice('+i+',1);drawMeals()" aria-label="ลบ '+esc(food(d.foodId)?.name||'รายการ')+'">✕</button></div>').join('');
  root.innerHTML='<div class="nc-meal-v3">'+
- '<div class="nc-meal-v3-head"><button type="button" class="nc-meal-v3-back" onclick="show(\'dashboard\')" aria-label="กลับหน้าวันนี้">‹</button><h2>เพิ่มอาหาร</h2><label class="nc-meal-select"><span>มื้ออาหาร</span><select id="mealName">'+choices.map(x=>'<option '+(x===active?'selected':'')+'>'+safe(x)+'</option>').join('')+'</select></label></div>'+
+ '<div class="nc-meal-v3-head"><button type="button" class="nc-meal-v3-back" onclick="show(\'dashboard\')" aria-label="กลับหน้าวันนี้">‹</button><h2>เพิ่มอาหาร</h2><details class="nc-meal-select"><summary aria-label="เลือกมื้ออาหาร: '+safe(active)+'"><strong>'+safe(active)+'</strong><span aria-hidden="true">⌄</span></summary><div class="nc-meal-options">'+choices.map(x=>'<button type="button" data-meal-choice="'+safe(x)+'" aria-pressed="'+(x===active)+'"><span>'+safe(x==='อื่น ๆ'?'ตั้งชื่อเอง':x)+'</span>'+(x===active?'<span aria-hidden="true">✓</span>':'')+'</button>').join('')+'</div></details></div>'+
  '<div class="nc-meal-v3-card"><div class="nc-meal-v3-step"><span>1</span> เลือกวัตถุดิบ</div><select id="addFood">'+opts(available,current)+'</select><div class="nc-meal-v3-hint" id="avail"></div></div>'+
  '<div class="nc-meal-v3-card"><div class="nc-meal-v3-step"><span>2</span> ระบุปริมาณ</div><label for="eatQty">จำนวนที่กิน</label><input id="eatQty" type="number" min="0.01" step="any" inputmode="decimal" placeholder="เช่น 100"><div class="nc-meal-v3-hint" id="nc-meal-v3-unit"></div><button type="button" class="nc-meal-v3-add" onclick="addDraft()">＋ เพิ่มลงในมื้อนี้</button></div>'+
  '<div class="nc-meal-v3-card"><div class="nc-meal-v3-step"><span>3</span> ตรวจสอบมื้ออาหาร <small style="font-size:12px;color:var(--nc-muted)">('+draft.length+' รายการ)</small></div>'+
@@ -1194,7 +1194,23 @@ drawMeals=function(){
  const foodSelect=root.querySelector('#addFood'),quantity=root.querySelector('#eatQty');
  function refresh(){const f=food(foodSelect.value);root.querySelector('#avail').textContent=f?'คงเหลือในคลัง '+num(stock(f.id))+' '+unit(f):'ไม่มีวัตถุดิบพร้อมใช้';root.querySelector('#nc-meal-v3-unit').textContent=f?'หน่วยที่ใช้: '+unit(f):''}
  foodSelect.onchange=refresh;refresh();
- root.querySelector('#mealName').onchange=e=>{mealName=e.target.value==='อื่น ๆ'?'กำหนดเอง':e.target.value;drawMeals();root.querySelector('#mealName').focus()};
+ const mealMenu=root.querySelector('.nc-meal-select');
+ mealMenu.addEventListener('click',event=>{
+  const choice=event.target.closest('[data-meal-choice]');
+  if(!choice)return;
+  if(choice.dataset.mealChoice!==active){
+   mealName=choice.dataset.mealChoice==='อื่น ๆ'?'กำหนดเอง':choice.dataset.mealChoice;
+   drawMeals();
+  }else mealMenu.open=false;
+  root.querySelector('.nc-meal-select summary').focus();
+ });
+ mealMenu.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&mealMenu.open){
+   mealMenu.open=false;
+   mealMenu.querySelector('summary').focus();
+  }
+ });
+ root.onclick=event=>{if(!mealMenu.contains(event.target))mealMenu.open=false};
  const date=root.querySelector('#mealDate');date.onchange=()=>mealDate=date.value;
  const custom=root.querySelector('#nc-custom-meal');if(custom)custom.oninput=()=>{mealName=custom.value.trim()||'กำหนดเอง'};
 };
@@ -1583,8 +1599,12 @@ main{padding-top:calc(8px + env(safe-area-inset-top, 0px))}
 .nc-data-icon:is(.nc-icon-dashboard,.nc-icon-k,.nc-icon-stock,.nc-icon-meal,.nc-icon-search,.nc-icon-settings){stroke:none}
 .nc-meal-v3-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:end}
 .nc-meal-v3-head h2{font-size:clamp(17px,5.4vw,23px);align-self:center}
-.nc-meal-select{margin:0;min-width:98px;color:var(--nc-muted);font-size:11px}
-.nc-meal-select select{display:block;margin-top:2px;padding:8px 5px;font-size:14px}
+.nc-meal-select{position:relative;z-index:3}
+.nc-meal-select summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--nc-border);border-radius:13px;background:var(--nc-panel2);color:var(--nc-text);font-size:14px;list-style:none}
+.nc-meal-select summary::-webkit-details-marker{display:none}
+.nc-meal-options{position:absolute;top:calc(100% + 6px);right:0;min-width:160px;padding:5px;border:1px solid var(--nc-border);border-radius:14px;background:var(--nc-panel);box-shadow:0 8px 22px #0002}
+.nc-meal-options button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--nc-text);text-align:left}
+.nc-meal-options button[aria-pressed=true]{background:var(--nc-panel2);font-weight:700}
 .nc-meal-v3-step>span{display:none}
 .nc-meal-v3-line{padding:8px 0;gap:8px}
 .nc-food-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;background:var(--nc-panel2);border-radius:11px;overflow-wrap:anywhere}
