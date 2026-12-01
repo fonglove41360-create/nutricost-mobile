@@ -475,16 +475,9 @@ const categories=[
  {id:'ไขมัน',label:'🥑 หมู่ 5 ไขมัน'},
  {id:'เครื่องปรุง',label:'🧂 เครื่องปรุง'}
 ];
-const subgroups={
- 'โปรตีน':['เนื้อสัตว์','ไข่','ปลาและอาหารทะเล','ถั่วและผลิตภัณฑ์จากถั่ว','นมและผลิตภัณฑ์นม'],
- 'คาร์โบไฮเดรต':['ข้าวและธัญพืช','หัวและอาหารประเภทแป้ง','ขนมปังและเส้น'],
- 'วิตามิน':['ผัก'],
- 'ผลไม้':['ผลไม้'],
- 'ไขมัน':['น้ำมันและไขมัน','ถั่วและเมล็ดพืช'],
- 'เครื่องปรุง':['เครื่องปรุง','ซอสและน้ำจิ้ม','เครื่องเทศ']
-};
 const guessGroup=f=>{
  if(f?.mainGroup)return f.mainGroup;
+ if(categories.some(category=>category.id===f?.group&&category.id!=='ทั้งหมด'))return f.group;
  const g=f?.group||'';
  if(g.includes('เครื่องปรุง')||g.includes('ซอส')||g.includes('เครื่องเทศ'))return 'เครื่องปรุง';
  if(['เนื้อสัตว์','ไข่','ปลาและอาหารทะเล','ถั่วและผลิตภัณฑ์จากถั่ว','นมและผลิตภัณฑ์นม'].includes(g))return 'โปรตีน';
@@ -494,13 +487,12 @@ const guessGroup=f=>{
  if(g.includes('น้ำมัน')||g.includes('ไขมัน'))return 'ไขมัน';
  return 'อื่น ๆ';
 };
+window.ncIngredientMainGroup=guessGroup;
 const defaultUnit=g=>g==='ไข่'?'ฟอง':g==='ซอสและน้ำจิ้ม'?'ml':g==='เครื่องปรุง'?'ml':g==='น้ำมันและไขมัน'?'ml':'g';
 let mainSelected='ทั้งหมด',inventoryMain='ทั้งหมด';
 function selectMain(main){
  const select=document.getElementById('newGroup');if(!select)return;
- const current=select.value;
- const optsList=subgroups[main]||['อื่น ๆ'];
- select.innerHTML=optsList.map(g=>'<option value="'+esc(g)+'" '+(g===current?'selected':'')+'>'+esc(g)+'</option>').join('');
+ select.replaceChildren(new Option(main,main));
  updateUnit(true);
 }
 function updateUnit(force){
@@ -532,8 +524,11 @@ drawCatalog=function(){
  if(form){
  const group=form.querySelector('#newGroup');
  if(group){
+ if(group.previousElementSibling?.tagName==='LABEL')group.previousElementSibling.hidden=true;
+ group.hidden=true;
+ group.style.display='none';
  const wrap=document.createElement('div');
- wrap.innerHTML='<label>อาหารหลัก 5 หมู่ / หมวดเสริม</label><select id="nc-main-group">'+categories.filter(x=>x.id!=='ทั้งหมด').map(x=>'<option value="'+x.id+'">'+x.label+'</option>').join('')+'</select>';
+ wrap.innerHTML='<label for="nc-main-group">หมู่หลัก</label><select id="nc-main-group">'+categories.filter(x=>x.id!=='ทั้งหมด').map(x=>'<option value="'+x.id+'">'+x.label+'</option>').join('')+'</select>';
  group.parentNode.insertBefore(wrap,group);
  const main=document.getElementById('nc-main-group');
  main.value='โปรตีน';
@@ -793,7 +788,7 @@ function editor(f){
  const locked=used(f);
  return '<div class="nc-edit-panel" id="nc-edit-panel"><strong>✏️ แก้ไข '+safe(f.name)+'</strong>'+
  '<label>ชื่อวัตถุดิบ</label><input id="nc-edit-name" maxlength="100" value="'+safe(f.name)+'">'+
- '<div class="nc-edit-grid"><div><label>หมู่หลัก</label><select id="nc-edit-main">'+options(mainGroups,f.mainGroup||'อื่น ๆ')+'</select></div><div><label>หมวดย่อย</label><input id="nc-edit-group" maxlength="70" value="'+safe(f.group)+'"></div></div>'+
+ '<label for="nc-edit-main">หมู่หลัก</label><select id="nc-edit-main">'+options(mainGroups,ncIngredientMainGroup(f))+'</select>'+
  '<div class="nc-edit-grid"><div><label>หน่วยบันทึก</label><select id="nc-edit-unit" '+(locked?'disabled':'')+'>'+options(units,f.unit)+'</select></div><div><label>ปริมาณอ้างอิง</label><input id="nc-edit-base" type="number" min="0.01" step="any" value="'+safe(f.base)+'"></div></div>'+
  (locked?'<p class="nc-extra-small">🔒 หน่วยถูกล็อก เพราะมีประวัติการซื้อหรือมื้ออาหารแล้ว เพื่อป้องกันข้อมูลสต็อกและต้นทุนผิดพลาด</p>':'')+
  '<div class="nc-edit-grid">'+[['k','🔥 แคลอรี (kcal)'],['p','💪 โปรตีน (กรัม)'],['c','🍚 คาร์บ (กรัม)'],['f','🥑 ไขมัน (กรัม)'],['sugar','🍬 น้ำตาล (กรัม)'],['sodium','🧂 โซเดียม (มก.)'],['fiber','🥦 ใยอาหาร (กรัม)'],['gramsPerUnit','⚖️ กรัมต่อหน่วย']].map(([key,label])=>'<div><label>'+label+'</label><input id="nc-edit-'+key+'" type="number" min="0" step="any" placeholder="ไม่ทราบ" value="'+safe(f[key]??'')+'"></div>').join('')+'</div>'+
@@ -821,8 +816,9 @@ window.ncCloseIngredient=function(){editingId=null;drawCatalog()};
 window.ncSaveIngredient=function(){
  const f=db.foods.find(x=>x.id===editingId);if(!f)return;
  const get=k=>document.getElementById('nc-edit-'+k)?.value;
- const name=(get('name')||'').trim(),group=(get('group')||'').trim(),main=get('main'),base=Number(get('base'));
- if(!name||!group||!Number.isFinite(base)||base<=0)return alert('กรุณากรอกชื่อ หมวดหมู่ และปริมาณอ้างอิงให้ถูกต้อง');
+ const name=(get('name')||'').trim(),main=get('main'),base=Number(get('base'));
+ const group=main===ncIngredientMainGroup(f)?(f.group||main):main;
+ if(!name||!mainGroups.includes(main)||!Number.isFinite(base)||base<=0)return alert('กรุณากรอกชื่อ หมวดหมู่ และปริมาณอ้างอิงให้ถูกต้อง');
  if(db.foods.some(x=>x.id!==f.id&&x.name===name))return alert('มีชื่อวัตถุดิบนี้อยู่แล้ว');
  const changes={name,group,mainGroup:main,base};
  if(!used(f))changes.unit=get('unit');
