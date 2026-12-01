@@ -1564,8 +1564,10 @@ main{padding-top:calc(8px + env(safe-area-inset-top, 0px))}
 [data-nc-theme=ivory] .btn.secondary{background:#edf4f1;color:#245444}
 [data-nc-theme=ivory] .btn.danger{background:#fce9e8;color:#972d27}
 [data-nc-theme=ivory] .tabs{box-shadow:0 -4px 20px #16352a0b}
-[data-nc-theme=ivory] .nc-home-hero{background:#f1f8f4;border:1px solid #dcece3;color:var(--nc-text);box-shadow:none;animation:none}
-[data-nc-theme=ivory] .nc-home-hero::after{display:none}
+[data-nc-theme=ivory] .nc-home-hero,
+[data-nc-theme=ivory][data-rainbow=true] .nc-home-hero{background:#f1f8f4;border:1px solid #dcece3;color:#172b25;box-shadow:none;animation:none;padding:18px;margin:12px 0}
+[data-nc-theme=ivory] .nc-home-hero .nc-energy-track span{background:#228064;box-shadow:none;animation:none}
+[data-nc-theme=ivory] .nc-home-hero::after,[data-nc-theme=ivory][data-rainbow=true] .nc-home-hero::after{display:none}
 [data-nc-theme=ivory] .nc-home-hero .nc-home-energy,[data-nc-theme=ivory] .nc-home-hero .nc-home-cost strong{color:#173e31;text-shadow:none}
 [data-nc-theme=ivory] .nc-home-hero .nc-home-energy small,[data-nc-theme=ivory] .nc-home-hero p,[data-nc-theme=ivory] .nc-home-hero .nc-home-cost{color:#45665a}
 [data-nc-theme=ivory] .nc-home-hero .nc-energy-heading{color:#214a3c}
