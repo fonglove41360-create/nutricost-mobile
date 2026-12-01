@@ -13,7 +13,6 @@ main{padding:0 18px;max-width:720px}h2{font-size:20px;letter-spacing:-.4px;font-
 .btn{background:var(--nc-accent);color:#08231d;border-radius:14px;padding:13px 17px;box-shadow:0 4px 18px color-mix(in srgb,var(--nc-accent) 17%,transparent);transition:transform .15s,filter .15s}.btn:active,.chip:active{transform:scale(.97)}.btn.secondary{background:var(--nc-panel2);color:var(--nc-text);border:1px solid var(--nc-border)}.btn.danger{background:#613341;color:#ffe2e7}
 input,select{background:var(--nc-panel);color:var(--nc-text);border:1px solid #42516a;border-radius:14px;min-height:49px;padding:12px 14px;outline:none}input:focus,select:focus{border-color:var(--nc-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--nc-accent) 13%,transparent)}label{color:var(--nc-muted);font-weight:600}
 .progress{background:var(--nc-border);height:7px;border-radius:20px}.progress span{background:var(--nc-accent);border-radius:20px}.pill{background:color-mix(in srgb,var(--nc-accent) 15%,var(--nc-panel));color:var(--nc-accent);border:1px solid color-mix(in srgb,var(--nc-accent) 30%,transparent)}.chip{border-radius:13px;background:var(--nc-panel2);border-color:var(--nc-border)}.chip.active{background:color-mix(in srgb,var(--nc-accent) 25%,var(--nc-panel));border-color:var(--nc-accent)}
-.nc-theme-button{position:absolute;right:19px;top:30px;border:1px solid var(--nc-border);background:var(--nc-panel);color:var(--nc-text);width:38px;height:38px;border-radius:13px;font-size:19px;display:grid;place-items:center;z-index:2}
 .nc-overlay{position:fixed;inset:0;background:#0009;backdrop-filter:blur(6px);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:12px}.nc-sheet{background:var(--nc-panel);border:1px solid var(--nc-border);border-radius:26px 26px 20px 20px;padding:24px;width:min(100%,500px);box-shadow:0 30px 80px #0007;max-height:85vh;overflow:auto}.nc-sheet h2{margin:0 0 5px}.nc-options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0 18px}.nc-option{background:var(--nc-panel2);border:1px solid var(--nc-border);color:var(--nc-text);border-radius:15px;padding:13px 5px;font:inherit;font-size:12px}.nc-option[aria-pressed=true]{border:2px solid var(--nc-accent);color:var(--nc-accent)}.nc-preview{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 7px;border:2px solid #ffffff3d}
 [data-nc-theme=ivory]{--nc-bg:#f4f3ee;--nc-panel:#fffefa;--nc-panel2:#eaece6;--nc-border:#d8ded9;--nc-text:#172a2b;--nc-muted:#667b7b} [data-nc-theme=ivory] body{background:var(--nc-bg)}[data-nc-theme=ivory] input,[data-nc-theme=ivory] select{border-color:#c7d0cb}[data-nc-theme=ivory] .btn{color:#072d21}
 [data-nc-theme=midnight]{--nc-bg:#090d1d;--nc-panel:#171b36;--nc-panel2:#232747;--nc-border:#353a5d;--nc-text:#f4f2ff;--nc-muted:#a4a6c3}
@@ -39,7 +38,7 @@ input,select{background:var(--nc-panel);color:var(--nc-text);border:1px solid #4
 [data-nc-theme=ivory] .nc-easy-add{background:linear-gradient(120deg,#735cf4,#a27af8);box-shadow:0 7px 16px #735cf42b}
 .nc-play-icon{display:block;font-size:23px;margin-bottom:5px}
 .nc-meal-emoji{display:inline-grid;place-items:center;width:36px;height:36px;margin-right:8px;border-radius:13px;background:#f0eaff;font-size:21px;vertical-align:middle}
-</style></head><body><header><div><div class="muted">PERSONAL NUTRITION</div><h1>🌿 Nutri<span class="brand">Cost</span></h1></div><span class="pill">On-device</span></header><main><section id="dashboard"></section><section id="meals" class="hidden"></section><section id="inventory" class="hidden"></section><section id="catalog" class="hidden"></section><section id="settings" class="hidden"></section></main><nav class="tabs"><button data-tab="dashboard" class="active">◫<br>ภาพรวม</button><button data-tab="meals">✚<br>มื้ออาหาร</button><button data-tab="inventory">▣<br>คลัง</button><button data-tab="catalog">⌕<br>วัตถุดิบ</button><button data-tab="settings">⚙<br>ตั้งค่า</button></nav><script>
+</style></head><body><main><section id="dashboard"></section><section id="meals" class="hidden"></section><section id="inventory" class="hidden"></section><section id="catalog" class="hidden"></section><section id="settings" class="hidden"></section></main><nav class="tabs"><button data-tab="dashboard" class="active">◫<br>ภาพรวม</button><button data-tab="meals">✚<br>มื้ออาหาร</button><button data-tab="inventory">▣<br>คลัง</button><button data-tab="catalog">⌕<br>วัตถุดิบ</button><button data-tab="settings">⚙<br>ตั้งค่า</button></nav><script>
 'use strict';function ncUiIcon(name){
 const paths={
   k:'m13 2-9 12h7l-1 8 10-12h-7l0-8',
@@ -79,7 +78,20 @@ function ncFeatureEnabled(name,fallback){try{const v=localStorage.getItem('nutri
  o.querySelector('#nc-font').value=pref.font;o.querySelector('#nc-font').onchange=e=>{pref.font=e.target.value;apply()};
  o.querySelector('#nc-compact').checked=pref.compact;o.querySelector('#nc-compact').onchange=e=>{pref.compact=e.target.checked;apply()};
  }
- apply(false);const header=document.querySelector('header');if(header){const b=document.createElement('button');b.className='nc-theme-button';b.type='button';b.textContent='✦';b.setAttribute('aria-label','ปรับแต่งธีมและฟอนต์');b.onclick=open;header.append(b)}
+ apply(false);
+ const drawPreviousSettings=drawSettings;
+ drawSettings=function(){
+  drawPreviousSettings();
+  const panel=document.createElement('div');
+  panel.className='card';
+  const button=document.createElement('button');
+  button.className='btn secondary full nc-theme-button';
+  button.type='button';
+  button.textContent='ปรับแต่งธีมและฟอนต์';
+  button.onclick=open;
+  panel.append(button);
+  document.getElementById('settings').prepend(panel);
+ };
 })();
 </script>
 <style>
@@ -217,7 +229,6 @@ header{padding:25px 23px 15px;display:flex;align-items:center;justify-content:sp
 header h1{font-size:23px!important;letter-spacing:-.9px!important}
 header .muted{font-size:9px!important;letter-spacing:2.5px!important}
 header .pill{display:none}
-header .nc-theme-button{position:static;margin-left:auto;width:39px;height:39px;border-radius:50%;background:#fff;color:#222b35;box-shadow:0 5px 20px #151c2b0b}
 main{padding:0 17px}
 #dashboard>.nc-health-title:first-child{margin:7px 5px 17px;font-size:27px;letter-spacing:-1.2px}
 #dashboard>.nc-health-title:first-child .sub{display:block;font-size:11px;font-weight:500;letter-spacing:.1px;margin-top:4px;color:#939ba7}
@@ -1525,6 +1536,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  };
 })();
 </script><style id="nc-release-ui">
+main{padding-top:calc(8px + env(safe-area-inset-top, 0px))}
 .tabs .nc-icon{display:block;margin:0 auto 5px}
 .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,720px);display:flex;background:var(--nc-panel);border:1px solid var(--nc-border);border-radius:22px 22px 0 0;padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:12}.tabs button{flex:1;border:0;background:transparent;color:var(--nc-muted);font:inherit;font-size:11px;padding:8px 0;border-radius:14px;min-width:0}.tabs button.active{color:var(--nc-accent);background:var(--nc-panel2)}
 .nc-icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.nc-home{padding:12px 0 24px}.nc-home h2{font-size:27px;margin:8px 0}.nc-home h3{font-size:17px;margin:0}.nc-home p{color:var(--nc-muted);font-size:13px;line-height:1.7}.nc-home-hero{padding:25px;border-radius:26px;background:#143e37;color:#fff;margin:20px 0}.nc-home-hero p{color:#b9d9cd}.nc-home-energy{font-size:46px;font-weight:750;letter-spacing:-2px;line-height:1.2;margin:12px 0}.nc-home-energy small{font-size:15px;font-weight:400;letter-spacing:0}.nc-home-cost{display:flex;justify-content:space-between;border-top:1px solid #ffffff30;margin-top:18px;padding-top:17px;gap:12px}.nc-home-meal{padding:18px 0;border-bottom:1px solid var(--nc-border)}.nc-home-meal .row{align-items:flex-start}.nc-home-meal p{margin:8px 0 0}.nc-adjust-option{border:1px solid var(--nc-border);border-radius:18px;background:var(--nc-panel);padding:15px;margin:12px 0}.nc-adjust-option summary{font-weight:700}.nc-adjust-option .nc-stock-adjust{border:0;box-shadow:none;margin:10px 0 0;padding:0}.nc-home-empty{padding:24px;border:1px dashed var(--nc-border);border-radius:20px;text-align:center;margin-top:18px}.nc-home .btn{min-height:44px}.nc-home-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.nc-home-heading span{font-size:11px;color:var(--nc-muted)}
@@ -1546,7 +1558,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const tabIcons={dashboard:'dashboard',meals:'meal',inventory:'stock',catalog:'search',settings:'settings'};
  const icon=name=>ncUiIcon(tabIcons[name]).replace('class="nc-data-icon','class="nc-icon nc-data-icon');
  document.querySelectorAll('.tabs button').forEach(b=>{const label={dashboard:'วันนี้',meals:'มื้ออาหาร',inventory:'คลัง',catalog:'วัตถุดิบ',settings:'ตั้งค่า'}[b.dataset.tab];b.innerHTML=icon(b.dataset.tab)+'<span>'+label+'</span>';});
- document.querySelector('header h1').innerHTML=ncUiIcon('brand').replace('class="nc-data-icon','class="nc-icon nc-data-icon')+' Nutri<span class="brand">Cost</span>';
  drawDashboard=function(){
   const meals=db.meals.filter(m=>m.date===localDate()),t=totals(meals.flatMap(m=>m.lines));
   const goal=Number(db.goals.k)||0;
@@ -1572,7 +1583,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <span class="nc-home-macro-value" aria-label="${spokenTotal}">${num(amount)} / ${targetText} g</span>
    </div>`;
   }).join('');
-  document.getElementById('dashboard').innerHTML='<div class="nc-home"><div class="nc-home-heading"><div><p>ดูแลตัวเอง ทีละมื้อ</p><h2>วันนี้ของคุณ</h2></div><span>'+new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short'})+'</span></div><div class="nc-home-hero"><div class="nc-energy-aura" aria-hidden="true"></div><div class="nc-energy-top"><span>'+ncUiIcon('spark')+' DAILY ENERGY</span><span class="nc-energy-badge">วันนี้ของคุณ ✦</span></div><div class="nc-energy-heading">'+ncUiIcon('k')+' พลังงานที่ได้รับวันนี้</div><div class="nc-home-energy">'+num(t.k)+' <small>kcal</small></div><p>เป้าหมาย '+num(goal)+' kcal'+(goal>0?' · '+(t.k>goal?'เกินเป้า '+num(t.k-goal):'เหลืออีก '+num(goal-t.k))+' kcal':'')+'</p><div class="nc-energy-track" aria-hidden="true"><span style="width:'+Math.min(100,goal>0?t.k/goal*100:0)+'%"></span></div><div class="nc-home-cost"><span>'+ncUiIcon('money')+' ต้นทุนอาหารวันนี้</span><strong>'+money(t.cost)+'</strong></div></div><div class="nc-home-macros" role="group" aria-label="สารอาหารวันนี้เทียบกับเป้าหมาย">'+macros+'</div><div class="row"><h3>มื้ออาหารของวันนี้</h3><button class="btn small" onclick="ncEasyOpen(0)">＋ เพิ่มมื้อ</button></div>'+(meals.length?meals.map(m=>{const v=totals(m.lines);return '<article class="nc-home-meal"><div class="row"><strong>'+esc(m.name)+'</strong><span>'+num(v.k)+' kcal</span></div><p>'+m.lines.map(l=>esc(food(l.foodId)?.name||'วัตถุดิบ')+' '+num(l.qty)+' '+esc(unit(food(l.foodId)))).join(' · ')+'</p><p>'+money(v.cost)+'</p></article>'}).join(''):'<div class="nc-home-empty">'+icon('meals')+'<h3>เริ่มต้นด้วยมื้ออร่อย</h3><p>บันทึกอาหารเพื่อดูสารอาหาร<br>และต้นทุนจริงจากคลังของคุณ</p><button class="btn" onclick="ncEasyOpen(0)">เพิ่มมื้อแรก</button></div>')+'<div class="card row"><div><strong>คลังพร้อมใช้</strong><p>'+db.foods.filter(f=>stock(f.id)>0).length+' วัตถุดิบคงเหลือ</p></div><button class="btn secondary small" onclick="show(\'inventory\')">ดูคลัง →</button></div></div>';
+  document.getElementById('dashboard').innerHTML='<div class="nc-home"><div class="nc-home-heading"><div><h2>วันนี้ของคุณ</h2></div><span>'+new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short'})+'</span></div><div class="nc-home-hero"><div class="nc-energy-aura" aria-hidden="true"></div><div class="nc-energy-top"><span>'+ncUiIcon('spark')+' DAILY ENERGY</span><span class="nc-energy-badge">วันนี้ของคุณ ✦</span></div><div class="nc-energy-heading">'+ncUiIcon('k')+' พลังงานที่ได้รับวันนี้</div><div class="nc-home-energy">'+num(t.k)+' <small>kcal</small></div><p>เป้าหมาย '+num(goal)+' kcal'+(goal>0?' · '+(t.k>goal?'เกินเป้า '+num(t.k-goal):'เหลืออีก '+num(goal-t.k))+' kcal':'')+'</p><div class="nc-energy-track" aria-hidden="true"><span style="width:'+Math.min(100,goal>0?t.k/goal*100:0)+'%"></span></div><div class="nc-home-cost"><span>'+ncUiIcon('money')+' ต้นทุนอาหารวันนี้</span><strong>'+money(t.cost)+'</strong></div></div><div class="nc-home-macros" role="group" aria-label="สารอาหารวันนี้เทียบกับเป้าหมาย">'+macros+'</div><div class="row"><h3>มื้ออาหารของวันนี้</h3><button class="btn small" onclick="ncEasyOpen(0)">＋ เพิ่มมื้อ</button></div>'+(meals.length?meals.map(m=>{const v=totals(m.lines);return '<article class="nc-home-meal"><div class="row"><strong>'+esc(m.name)+'</strong><span>'+num(v.k)+' kcal</span></div><p>'+m.lines.map(l=>esc(food(l.foodId)?.name||'วัตถุดิบ')+' '+num(l.qty)+' '+esc(unit(food(l.foodId)))).join(' · ')+'</p><p>'+money(v.cost)+'</p></article>'}).join(''):'<div class="nc-home-empty">'+icon('meals')+'<h3>เริ่มต้นด้วยมื้ออร่อย</h3><p>บันทึกอาหารเพื่อดูสารอาหาร<br>และต้นทุนจริงจากคลังของคุณ</p><button class="btn" onclick="ncEasyOpen(0)">เพิ่มมื้อแรก</button></div>')+'<div class="card row"><div><strong>คลังพร้อมใช้</strong><p>'+db.foods.filter(f=>stock(f.id)>0).length+' วัตถุดิบคงเหลือ</p></div><button class="btn secondary small" onclick="show(\'inventory\')">ดูคลัง →</button></div></div>';
  };
  show(tab);
 })();
