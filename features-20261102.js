@@ -205,7 +205,7 @@ function ncMergeMealLines(lines){
   function mergeNotice(){
    const name=$('#nc-custom-meal',root)?.value.trim()||mealName;
    const date=$('#mealDate',root)?.value||mealDate;
-   const match=db.meals.some(m=>m.date===date&&m.name===name);
+   const match=db.meals.some(m=>m.date===date&&mealLabel(m.name)===mealLabel(name));
    notice.hidden=!match;notice.textContent='มี '+name+' ในวันที่ '+date+' แล้ว บันทึกครั้งนี้จะรวมเข้ามื้อเดิม และรวมวัตถุดิบที่ซ้ำกันอัตโนมัติ';
   }
   ['#mealName','#nc-custom-meal','#mealDate'].forEach(id=>{const field=$(id,root);field?.addEventListener('input',mergeNotice);field?.addEventListener('change',mergeNotice)});mergeNotice();
@@ -216,7 +216,7 @@ function ncMergeMealLines(lines){
    filterDate=historyDate.value;const list=$('.nc-history-list',history);list.replaceChildren();
    for(const m of db.meals.filter(m=>m.date===filterDate)){
     const row=document.createElement('article');row.className='item';
-    row.innerHTML='<strong>'+esc(m.name)+'</strong><p class="sub">'+num(totals(m.lines).k)+' kcal · '+money(totals(m.lines).cost)+'</p><div class="actions"><button type="button" class="btn secondary small">☆ รายการโปรด</button><button type="button" class="btn danger small">ลบและคืนสต็อก</button></div>';
+    row.innerHTML='<strong>'+esc(mealLabel(m.name))+'</strong><p class="sub">'+num(totals(m.lines).k)+' kcal · '+money(totals(m.lines).cost)+'</p>'+mealFoodList(m.lines)+'<div class="actions"><button type="button" class="btn secondary small">☆ รายการโปรด</button><button type="button" class="btn danger small">ลบและคืนสต็อก</button></div>';
     const buttons=$$('button',row);buttons[0].onclick=()=>window.ncSaveFavorite(m.id);
     buttons[1].dataset.deleteMeal=m.id;buttons[1].onclick=()=>deleteMeal(m.id);list.append(row);
    }

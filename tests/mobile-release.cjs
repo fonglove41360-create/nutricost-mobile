@@ -42,7 +42,7 @@ const stored={
   assert.equal(await p.locator('#nc-period').count(),1,'statistics retained');
   await navigate(p,'settings');assert.equal(await p.locator('#nc-sound-switch').count(),1);assert.equal(await p.locator('.nc-theme-button').count(),1);
   await p.locator('[data-feature=presets]').uncheck();await navigate(p,'meals');assert.equal(await p.locator('#nc-presets').count(),0);assert.equal((await snapshot(p))['nutricost.meal.presets.v1'],stored['nutricost.meal.presets.v1']);
-  await navigate(p,'settings');await p.locator('[data-feature=presets]').check();await navigate(p,'meals');assert.equal(await p.locator('#nc-presets').count(),1);await p.locator('[data-meal-tab="0"]').click();
+  await navigate(p,'settings');await p.locator('[data-feature=presets]').check();await navigate(p,'meals');assert.equal(await p.locator('#nc-presets').count(),1);await p.locator('#mealName').selectOption('มื้อเที่ยง');assert.equal(await p.locator('#mealName').inputValue(),'มื้อเที่ยง');await p.locator('#mealName').selectOption('มื้อเช้า');
   // Picker searches immediately, and only in-stock categories appear.
   assert(!(await p.locator('.nc-picker-groups').innerText()).includes('ผัก'));
   await p.locator('#nc-meal-query').fill('ไข่');assert.equal(await p.locator('.nc-picker-food').count(),1);await p.locator('.nc-picker-food').click();assert.equal(await p.locator('#eatQty').evaluate(el=>el===document.activeElement),true);assert((await p.locator('.nc-selected-food').innerText()).includes('ฟอง'));
@@ -76,7 +76,7 @@ const stored={
 
   // Visual release: compact views, persistent summary and independent presentation-only storage.
   const untouched=(await snapshot(p))['nutricost.v1'];
-  await navigate(p,'dashboard');assert.equal(await p.locator('.nc-home-macro > small:first-child svg').count(),3);
+  await navigate(p,'dashboard');assert.equal(await p.locator('.nc-home-macro .nc-macro-food').count(),3);
   assert.equal(await p.locator('.nc-energy-heading svg').count(),1);await p.waitForTimeout(750);await p.screenshot({path:'test-results/home-390.png',fullPage:true});
   for(const scope of ['inventory','catalog']){
    await navigate(p,scope);const grid=p.locator('#'+scope+' .nc-compact-grid');
@@ -98,6 +98,29 @@ const stored={
   await p.evaluate(()=>document.documentElement.dataset.ncTheme='ivory');await noOverflow(p);await p.screenshot({path:'test-results/light-catalog-390.png',fullPage:true});console.log('REVIEW_light:'+fs.readFileSync('test-results/light-catalog-390.png').toString('base64'));
   assert.equal((await snapshot(p))['nutricost.v1'],untouched,'presentation must not alter food bytes');
 
+  const weightPage=await pageFor('reduce');
+  await weightPage.goto(process.env.NUTRICOST_URL||'http://localhost:8137/');
+  await weightPage.locator('#nc-release-overlay').evaluate(el=>el.hidden=true);
+  assert.equal(await weightPage.locator('html').getAttribute('data-nc-theme'),'ivory');
+  assert.equal(await weightPage.locator('.nc-today-meal summary strong').first().innerText(),'มื้อเช้า');
+  await weightPage.locator('.nc-today-meal summary').first().click();
+  assert(await weightPage.locator('.nc-today-meal .nc-food-row').first().isVisible());
+  await weightPage.locator('#nc-weight-target-options summary').click();
+  await weightPage.locator('#nc-weight-goal').fill('70');
+  await weightPage.locator('#nc-weight-target button').click();
+  await weightPage.locator('#nc-weight-today').fill('80');
+  await weightPage.locator('#nc-weight-log button').click();
+  assert.equal(await weightPage.locator('#nc-weight-card progress').getAttribute('value'),'0');
+  await weightPage.locator('#nc-weight-today').fill('75');
+  await weightPage.locator('#nc-weight-log button').click();
+  assert.equal(await weightPage.locator('#nc-weight-card progress').getAttribute('value'),'50');
+  await weightPage.reload();
+  assert.equal(await weightPage.locator('#nc-weight-card progress').getAttribute('value'),'50');
+  const weightData=JSON.parse((await snapshot(weightPage))['nutricost.v1']);
+  assert.equal(weightData.weightTracking.entries.length,1);
+  assert.deepEqual(weightData.meals,fixture.meals);
+  assert.deepEqual(weightData.lots,fixture.lots);
+  await weightPage.context().close();
   assert.deepEqual(consoleErrors,[],'console/page errors');
   for(const name of ['home','catalog','inventory','meals'])console.log('REVIEW_'+name+':'+fs.readFileSync('test-results/'+name+'-390.png').toString('base64'));
   console.log('PASS: original storage byte preservation; baseline nutrition/cost; presets and favorites; search and create fold; card details/edit; picker units/categories; merge allocations and cross-lot cost; deletion fully restores stock; inventory adjustment; independent effect preferences; Reduce Motion; 390px layout; zero console errors.');
