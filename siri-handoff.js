@@ -11,12 +11,12 @@ function parse(raw){
  const meal=meals.find(m=>text.startsWith(m));
  if(!meal)throw Error('กรุณาเริ่มด้วยชื่อมื้อ เช่น มื้อเช้า');
  const body=text.slice(meal.length).trim();
- const matches=[...body.matchAll(/(\d+(?:\.\d+)?)\s*(กรัม|กิโลกรัม|กก\.?|ฟอง|ชิ้น|มิลลิลิตร|ml|g|kg)/gi)];
+ const matches=[...body.matchAll(/(\d+(?:\.\d+)?)\s*(กิโลกรัม|มิลลิลิตร|กรัม|กก\.?|ฟอง|ชิ้น|ml|kg|g)/gi)];
  if(!matches.length)throw Error('ไม่พบปริมาณอาหาร');
  let cursor=0,items=[];
  for(const m of matches){
   const start=m.index;
-  let name=body.slice(cursor,start).replace(/^[\s,，+และกับ]+|[\s,，+และกับ]+$/g,'').trim();
+  let name=body.slice(cursor,start).trim().replace(/^(?:(?:และ|กับ)\s*)+/,'').replace(/[\s,，+]+$/g,'').trim();
   if(!name)throw Error('ไม่พบชื่อวัตถุดิบก่อนปริมาณ');
   const quantity=Number(m[1]), spokenUnit=m[2].toLowerCase();
   if(!Number.isFinite(quantity)||quantity<=0)throw Error('ปริมาณไม่ถูกต้อง');
@@ -31,7 +31,7 @@ function parse(raw){
   items.push({foodId:f.id,qty});
   cursor=start+m[0].length;
  }
- if(body.slice(cursor).replace(/[\s,，+และกับ]/g,''))throw Error('มีข้อความที่ไม่เข้าใจท้ายคำสั่ง');
+ if(body.slice(cursor).replace(/(?:และ|กับ)|[\s,，+]/g,''))throw Error('มีข้อความที่ไม่เข้าใจท้ายคำสั่ง');
  const sum={};for(const x of items)sum[x.foodId]=(sum[x.foodId]||0)+x.qty;
  for(const [id,qty] of Object.entries(sum))if(qty>stock(id)+1e-7)throw Error('สต็อกไม่เพียงพอ: '+food(id).name);
  return {meal:mealLabel(meal),items};
