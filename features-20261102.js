@@ -153,7 +153,8 @@ function ncMergeMealLines(lines){
     const f=foods[i];if(!f)return;
     const button=document.createElement('button');button.type='button';button.className='nc-food-card';button.style.display=tile.style.display;button.dataset.foodId=f.id;
     const lots=db.lots.filter(l=>l.foodId===f.id&&remaining(l)>0),expiry=lots.map(l=>l.expiry).filter(Boolean).sort()[0];
-    button.innerHTML='<span class="nc-card-category">'+esc(f.group)+'</span><strong>'+esc(f.name)+'</strong><span class="nc-card-numbers">'+num(stock(f.id))+' <small>'+esc(unit(f))+'</small></span><small>'+(expiry?'หมดอายุ '+esc(expiry):lots.length+' ล็อต')+'</small>';
+    const available=stock(f.id);
+    button.innerHTML='<span class="nc-card-category">'+esc(f.group)+'</span><strong>'+esc(f.name)+'</strong><span class="nc-card-numbers">'+num(available)+' <small>'+esc(unit(f))+'</small></span><small>'+(expiry?'หมดอายุ '+esc(expiry):lots.length+' ล็อต')+'</small>'+servingSummary(available,f.portion,unit(f));
     button.onclick=()=>openFood(f);tile.replaceWith(button);
    });grid.className='nc-compact-grid nc-inventory-grid';layoutPicker(grid,'inventory');observeCards(grid);
   }
@@ -170,6 +171,15 @@ function ncMergeMealLines(lines){
    const close=document.createElement('button');close.type='button';close.className='btn secondary small';close.textContent='ปิดการปรับยอด';close.onclick=()=>{option.hidden=true;option.open=false};option.append(close);
   }
  };
+function servingSummary(available,portion,measure){
+ if(!Number.isFinite(portion)||portion<=0)return '';
+ const ratio=available/portion;
+ const nearest=Math.round(ratio);
+ const meals=Math.abs(ratio-nearest)<=Number.EPSILON*Math.max(1,ratio)*4?nearest:Math.floor(ratio);
+ const leftover=available-meals*portion;
+ const format=value=>Number(value.toPrecision(12)).toLocaleString('th-TH',{maximumFractionDigits:12});
+ return '<small>ครั้งละ '+format(portion)+' '+esc(measure)+' · '+format(meals)+' มื้อเต็ม'+(leftover>Number.EPSILON*Math.max(available,portion)*4?' · เหลือ '+format(leftover)+' '+esc(measure):'')+'</small>';
+}
  const oldMeals=drawMeals;
  drawMeals=function(){
   oldMeals();
