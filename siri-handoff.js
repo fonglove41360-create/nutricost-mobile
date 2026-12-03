@@ -18,17 +18,23 @@ function normalizeQuantity(s){
 function parse(raw){
  const text=String(raw||'').trim();
  if(!text||text.length>600)throw Error('คำสั่งว่างหรือยาวเกินไป');
- const aliases=[
-  {label:'หลังออกกำลังกาย',re:/^(?:หลังออกกำลังกาย|หลังออกกำลัง|หลังเล่นเวท|หลังเวท)/},
-  {label:'มื้อเช้า',re:/^(?:มื้อเช้า|เมื่อเช้า|ตอนเช้า|ช่วงเช้า|เช้านี้|อาหารเช้า|มื้อเช้าๆ)/},
-  {label:'มื้อเที่ยง',re:/^(?:มื้อกลางวัน|มื้อเที่ยง|ตอนกลางวัน|ตอนเที่ยง|ช่วงเที่ยง|เมื่อเที่ยง|เที่ยงนี้|อาหารกลางวัน|อาหารเที่ยง)/},
-  {label:'มื้อเย็น',re:/^(?:มื้อเย็น|ตอนเย็น|ช่วงเย็น|เมื่อเย็น|เย็นนี้|อาหารเย็น|มื้อค่ำ|ตอนค่ำ|อาหารค่ำ)/},
-  {label:'ของว่าง',re:/^(?:ของว่าง|มื้อว่าง|อาหารว่าง)/}
+ const cues=[
+  {label:'มื้อเช้า',re:/(?:มื้อ|อาหาร|ตอน|ช่วง|เมื่อ|วันนี้ตอน|วันนี้ช่วง)?\s*เช้า|เช้านี้/g},
+  {label:'มื้อเที่ยง',re:/(?:มื้อ|อาหาร|ตอน|ช่วง|เมื่อ)?\s*(?:เที่ยง|กลางวัน)|เที่ยงนี้/g},
+  {label:'มื้อเย็น',re:/(?:มื้อ|อาหาร|ตอน|ช่วง|เมื่อ)?\s*(?:เย็น|ค่ำ)|เย็นนี้/g},
+  {label:'ของว่าง',re:/(?:ของว่าง|มื้อว่าง|อาหารว่าง)/g},
+  {label:'หลังออกกำลังกาย',re:/(?:หลัง(?:จาก)?(?:ออกกำลัง(?:กาย)?|เล่นเวท|เวท))/g}
  ];
- const match=aliases.map(a=>({label:a.label,m:text.match(a.re)})).find(x=>x.m);
+ const found=[];
+ for(const cue of cues)for(const m of text.matchAll(cue.re))found.push({label:cue.label,index:m.index,length:m[0].length});
+ const unique=[...new Set(found.map(x=>x.label))];
+ if(unique.length>1)throw Error('พบชื่อมื้อหลายช่วงเวลา กรุณาระบุมื้อเดียว');
  const hour=new Date().getHours();
- const selectedMeal=match?match.label:(hour>=4&&hour<11?'มื้อเช้า':hour>=11&&hour<16?'มื้อเที่ยง':'มื้อเย็น');
- const body=normalizeQuantity(text.slice(match?match.m[0].length:0).trim());
+ const selectedMeal=unique[0]||(hour>=4&&hour<11?'มื้อเช้า':hour>=11&&hour<16?'มื้อเที่ยง':'มื้อเย็น');
+ let body=text;
+ for(const m of found.sort((x,y)=>y.index-x.index))body=body.slice(0,m.index)+ ' '+body.slice(m.index+m.length);
+ body=body.replace(/(?:วันนี้|เมื่อวาน|กินไป|กินแล้ว|กิน|ทานไป|ทานแล้ว|ทาน|รับประทาน|บันทึก|อาหาร|ให้หน่อย|ด้วยนะ|ไปแล้ว|ไป|หน่อย|นะครับ|ครับ|ค่ะ|คะ)/g,' ');
+ body=normalizeQuantity(body.trim());
  const matches=[...body.matchAll(/(\d+(?:\.\d+)?)\s*(กิโลกรัม|มิลลิลิตร|กรัม|กก\.?|ฟอง|ชิ้น|ml|kg|g)/gi)];
  if(!matches.length)throw Error('ไม่พบปริมาณอาหาร');
  let cursor=0,items=[];
