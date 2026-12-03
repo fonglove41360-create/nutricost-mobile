@@ -1,4 +1,4 @@
-/* Siri Shortcut handoff: no storage writes until user confirms in existing meal UI. */
+/* Siri Shortcut handoff: validated voice input commits via existing meal writer. */
 (function(){
 'use strict';
 const PREFIX='voice=';
@@ -70,13 +70,28 @@ function handoff(){
   const raw=decodeURIComponent(token);
   const parsed=parse(raw);
   if(draft.length&&!confirm('มีรายการที่ยังไม่บันทึกอยู่ ต้องการแทนที่ด้วยรายการจาก Siri หรือไม่?'))return;
+  // Only a validated, complete command may reach the existing transactional meal writer.
+  // Prevent accidental repeated Siri handoffs during a short retry window.
+  const signature=JSON.stringify({date:localDate(),meal:parsed.meal,items:parsed.items});
+  const key='nutricost.siri.lastCommitted';
+  let previous=null;
+  try{previous=JSON.parse(sessionStorage.getItem(key)||'null')}catch(_){}
+  if(previous&&previous.signature===signature&&Date.now()-previous.at<30000){
+   alert('คำสั่งนี้เพิ่งบันทึกไปแล้ว กรุณารอสักครู่ก่อนบันทึกซ้ำ');
+   return;
+  }
   mealName=parsed.meal;mealDate=localDate();draft=parsed.items;
   show('meals');
-  const summary=parsed.items.map(x=>food(x.foodId).name+' '+x.qty+' '+unit(food(x.foodId))).join(', ');
-  const banner=document.createElement('div');
-  banner.className='notice';
-  banner.textContent='รับรายการจาก Siri: '+summary+' — ตรวจสอบแล้วกดปุ่มบันทึกมื้ออาหารด้านล่าง';
-  document.getElementById('meals').prepend(banner);
+  const before=JSON.stringify(db);
+  // commitMeal uses the same FIFO lot allocation, nutrition, and localStorage
+  // persistence path as the normal save button.
+  commitMeal();
+  if(JSON.stringify(db)===before||draft.length){
+   alert('ยังบันทึกไม่สำเร็จ กรุณาตรวจสอบข้อความแจ้งเตือนและรายการอาหาร');
+   return;
+  }
+  try{sessionStorage.setItem(key,JSON.stringify({signature,at:Date.now()}))}catch(_){}
+  show('dashboard');
  }catch(e){alert('ไม่สามารถรับรายการจาก Siri: '+e.message);}
 }
 window.addEventListener('hashchange',handoff);
