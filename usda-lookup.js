@@ -101,6 +101,51 @@ window.ncUsdaOpen=function(name,qty,price){
  const root=panel();root.querySelector('#nc-usda-query').value=name||'';
  if(name&&/^[a-zA-Z\s,-]+$/.test(name))lookup(name);
 };
+
+const autoFoods={
+ 'ไข่นกกระทา':{query:'Egg, quail, whole, fresh, raw',match:/^egg, quail, whole, fresh, raw$/i,group:'ไข่',piece:true},
+ 'ไข่ไก่':{query:'Egg, whole, raw, fresh',match:/^egg, whole, raw, fresh$/i,group:'ไข่',piece:true},
+ 'อกไก่':{query:'Chicken, broilers or fryers, breast, meat only, raw',match:/^chicken, broilers or fryers, breast, meat only, raw$/i,group:'เนื้อสัตว์'},
+ 'สันในหมู':{query:'Pork, fresh, loin, tenderloin, separable lean only, raw',match:/^pork, fresh, loin, tenderloin, separable lean only, raw$/i,group:'เนื้อสัตว์'},
+ 'กล้วยหอม':{query:'Bananas, raw',match:/^bananas, raw$/i,group:'ผลไม้'}
+};
+let autoBusy=false;
+window.ncUsdaAuto=async function(name,qty,spoken,price){
+ if(autoBusy){alert('กำลังค้นหาวัตถุดิบอยู่');return;}
+ autoBusy=true;
+ const norm=s=>String(s).replace(/\s/g,'').toLowerCase();
+ try{
+  const spec=autoFoods[norm(name)];
+  if(!spec)throw Error('ยังไม่มีชื่ออาหารที่จับคู่ได้อย่างมั่นใจ: '+name+' กรุณาใช้ระบบค้นหา USDA');
+  const get=async path=>{const res=await fetch(API+path);if(!res.ok)throw Error('USDA HTTP '+res.status);return res.json();};
+  const results=await get('/foods/search?api_key=DEMO_KEY&dataType=SR%20Legacy&pageSize=25&query='+encodeURIComponent(spec.query));
+  const matches=(results.foods||[]).filter(x=>spec.match.test(x.description));
+  if(matches.length!==1)throw Error('ไม่พบข้อมูล USDA ที่ตรงกันเพียงรายการเดียว');
+  const detail=await get('/food/'+matches[0].fdcId+'?api_key=DEMO_KEY');
+  const n=mapNutrients(detail);
+  if(!['k','p','c','f'].every(k=>Number.isFinite(n[k])&&n[k]>=0))throw Error('สารอาหารหลักไม่ครบ');
+  let u='g',base=100,factor=1,gramsPerUnit;
+  if(spoken==='ฟอง'){
+   if(!spec.piece)throw Error('หน่วยไม่ตรงกับอาหาร');
+   const portion=(detail.foodPortions||[]).find(p=>Number(p.amount)===1&&/^(egg|egg, whole|egg without shell)$/i.test(String(p.modifier||p.portionDescription||p.measureUnit?.name||'').trim())&&Number(p.gramWeight)>0);
+   if(!portion)throw Error('USDA ไม่มีน้ำหนักต่อฟองที่ยืนยันได้');
+   gramsPerUnit=Number(portion.gramWeight);u='ฟอง';base=1;factor=gramsPerUnit/100;
+  }else if(/^(kg|กิโลกรัม|กก\.?)$/i.test(spoken))qty*=1000;
+  else if(!/^(g|กรัม)$/i.test(spoken))throw Error('หน่วยไม่รองรับ');
+  if(!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0)throw Error('จำนวนหรือราคาไม่ถูกต้อง');
+  if(db.foods.some(f=>norm(f.name)===norm(name)))throw Error('มีวัตถุดิบนี้แล้ว กรุณาเพิ่มผ่านรายการเดิม');
+  const id=uid(),f={id,name,group:spec.group,unit:u,base,source:'USDA FoodData Central',fdcId:matches[0].fdcId,sourceDescription:matches[0].description};
+  if(gramsPerUnit)f.gramsPerUnit=gramsPerUnit;
+  for(const k of Object.keys(n))if(n[k]!==null)f[k]=n[k]*factor;
+  if(!confirm('พบข้อมูล USDA: '+matches[0].description+'\n'+name+' ต่อ '+base+' '+u+'\nพลังงาน '+f.k.toFixed(1)+' kcal โปรตีน '+f.p.toFixed(1)+' g ไขมัน '+f.f.toFixed(1)+' g คาร์บ '+f.c.toFixed(1)+' g\nเพิ่ม '+qty+' '+u+' ราคา '+price+' บาท?'))return;
+  const before=JSON.stringify(db);
+  try{db.foods.push(f);db.lots.push({id:uid(),foodId:id,qty,price,used:0,expiry:'',created:new Date().toISOString()});save();}
+  catch(e){db=JSON.parse(before);throw e;}
+  show('inventory');alert('เพิ่มวัตถุดิบและสต็อกจาก USDA สำเร็จ');
+ }catch(e){alert('ยังไม่ได้บันทึก: '+e.message);}
+ finally{autoBusy=false;}
+};
+
 window.ncUsdaLookup=lookup;
 window.ncUsdaNutrients=mapNutrients;
 const init=()=>{
