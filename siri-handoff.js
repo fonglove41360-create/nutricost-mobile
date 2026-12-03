@@ -68,6 +68,7 @@ function handoff(){
  if(token===lastToken)return;lastToken=token;
  try{
   const raw=decodeURIComponent(token);
+  if(window.ncVoiceManage&&window.ncVoiceManage(raw))return;
   const parsed=parse(raw);
   if(draft.length&&!confirm('มีรายการที่ยังไม่บันทึกอยู่ ต้องการแทนที่ด้วยรายการจาก Siri หรือไม่?'))return;
   // Only a validated, complete command may reach the existing transactional meal writer.
