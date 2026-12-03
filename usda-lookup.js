@@ -104,9 +104,22 @@ window.ncUsdaOpen=function(name,qty,price){
 window.ncUsdaLookup=lookup;
 window.ncUsdaNutrients=mapNutrients;
 const init=()=>{
- const b=document.createElement('button');b.type='button';b.textContent='🔎 ค้นหาสารอาหารออนไลน์ USDA';b.className='btn secondary';
- b.style.cssText='position:fixed;right:12px;bottom:104px;z-index:9999;font-size:12px;padding:10px';
- b.onclick=()=>window.ncUsdaOpen();document.body.append(b);
+ const add=()=>{
+  const root=document.getElementById('catalog');
+  if(!root||root.querySelector('#nc-usda-entry'))return;
+  const b=document.createElement('button');
+  b.id='nc-usda-entry';b.type='button';b.className='btn secondary';
+  b.textContent='🔎 ค้นหาสารอาหารออนไลน์ (USDA)';
+  b.style.cssText='display:block;width:100%;margin:12px 0 16px;min-height:48px';
+  b.onclick=()=>window.ncUsdaOpen();
+  const header=root.querySelector('.nc-catalog-top');
+  if(header)header.insertAdjacentElement('afterend',b);else root.prepend(b);
+ };
+ if(typeof drawCatalog==='function'){
+  const original=drawCatalog;
+  drawCatalog=function(){original();add();};
+ }
+ add();
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
