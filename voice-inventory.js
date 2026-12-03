@@ -80,6 +80,8 @@ function apply(action){
  alert('บันทึกคำสั่งเสียงสำเร็จ');
 }
 window.ncVoiceManage=function(raw){
+ const lookup=String(raw).trim().match(/^(?:ค้นหาสารอาหาร|หาข้อมูลสารอาหาร|ค้นหาข้อมูลวัตถุดิบ)\\s*(.+)$/);
+ if(lookup){if(window.ncUsdaOpen)window.ncUsdaOpen(lookup[1].trim());else alert('ระบบค้นหาออนไลน์ยังไม่พร้อม');return true;}
  if(!/^(?:เพิ่มวัตถุดิบ|สร้างวัตถุดิบ|แก้ไข|เปลี่ยน|ปรับ|เพิ่ม.+(?:เข้า|ลง)คลัง|นำ.+(?:เข้า|ลง)คลัง|เอา.+(?:เข้า|ลง)คลัง)/.test(String(raw).trim()))return false;
  try{apply(parse(raw));}catch(e){alert('คำสั่งจัดการวัตถุดิบ: '+e.message);}
  return true;
