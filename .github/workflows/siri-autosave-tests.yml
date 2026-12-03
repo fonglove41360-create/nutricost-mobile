@@ -11,4 +11,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --check usda-lookup.js && node --check voice-inventory.js && node --check siri-handoff.js
       - run: node --test tests/*.test.cjs
