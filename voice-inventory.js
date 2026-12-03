@@ -45,7 +45,9 @@ function parse(raw){
  let m;
  const stockRe=new RegExp('^(?:เพิ่ม|นำ|เอา)(.+?)(?:เข้า|ลง)(?:ใน)?คลัง\\s*'+num+'\\s*'+measure+'\\s*(?:ราคา|ซื้อมา|เป็นเงิน)\\s*'+num+'\\s*บาท$','i');
  if((m=text.match(stockRe))){
-  const f=uniqueFood(m[1].trim()),qty=convert(validNumber(m[2],'จำนวน',true),m[3],f),price=validNumber(m[4],'ราคา',false);
+  const name=m[1].trim(),rawQty=validNumber(m[2],'จำนวน',true),price=validNumber(m[4],'ราคา',false);
+  if(!db.foods.some(f=>normalized(f.name)===normalized(name))&&window.ncUsdaAuto)return {type:'auto',name,qty:rawQty,spoken:m[3],price};
+  const f=uniqueFood(name),qty=convert(rawQty,m[3],f);
   return {type:'stock',f,qty,price};
  }
  const editRe=new RegExp('^(?:แก้ไข|เปลี่ยน|ปรับ)(?:ข้อมูล)?\\s*(.+?)\\s*(แคลอรี|โปรตีน|คาร์บ|ไขมัน|น้ำตาล|โซเดียม|ใยอาหาร|ปริมาณอ้างอิง|กินครั้งละ)\\s*(?:เป็น|เท่ากับ)?\\s*'+num+'\\s*(?:กรัม|กิโลแคลอรี|แคลอรี|มิลลิกรัม|มก\\.|ฟอง|ชิ้น|g|kcal)?$','i');
@@ -64,6 +66,7 @@ function parse(raw){
  throw Error('รูปแบบคำสั่งยังไม่รองรับ กรุณาระบุรายการและตัวเลขให้ครบ');
 }
 function apply(action){
+ if(action.type==='auto'){window.ncUsdaAuto(action.name,action.qty,action.spoken,action.price);return;}
  let message;
  if(action.type==='stock')message='เพิ่ม '+action.f.name+' '+action.qty+' '+unit(action.f)+' เข้าคลัง ราคา '+action.price+' บาท?';
  if(action.type==='edit')message='แก้ไข '+action.f.name+' '+action.label+' เป็น '+action.value+'?';
