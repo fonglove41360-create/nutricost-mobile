@@ -18,11 +18,17 @@ function normalizeQuantity(s){
 function parse(raw){
  const text=String(raw||'').trim();
  if(!text||text.length>600)throw Error('คำสั่งว่างหรือยาวเกินไป');
- const meals=['มื้อเช้า','มื้อกลางวัน','มื้อเที่ยง','มื้อเย็น','ของว่าง','หลังออกกำลังกาย'];
- const meal=meals.find(m=>text.startsWith(m));
+ const aliases=[
+  {label:'หลังออกกำลังกาย',re:/^(?:หลังออกกำลังกาย|หลังออกกำลัง|หลังเล่นเวท|หลังเวท)/},
+  {label:'มื้อเช้า',re:/^(?:มื้อเช้า|เมื่อเช้า|ตอนเช้า|ช่วงเช้า|เช้านี้|อาหารเช้า|มื้อเช้าๆ)/},
+  {label:'มื้อเที่ยง',re:/^(?:มื้อกลางวัน|มื้อเที่ยง|ตอนกลางวัน|ตอนเที่ยง|ช่วงเที่ยง|เมื่อเที่ยง|เที่ยงนี้|อาหารกลางวัน|อาหารเที่ยง)/},
+  {label:'มื้อเย็น',re:/^(?:มื้อเย็น|ตอนเย็น|ช่วงเย็น|เมื่อเย็น|เย็นนี้|อาหารเย็น|มื้อค่ำ|ตอนค่ำ|อาหารค่ำ)/},
+  {label:'ของว่าง',re:/^(?:ของว่าง|มื้อว่าง|อาหารว่าง)/}
+ ];
+ const match=aliases.map(a=>({label:a.label,m:text.match(a.re)})).find(x=>x.m);
  const hour=new Date().getHours();
- const selectedMeal=meal||(hour>=4&&hour<11?'มื้อเช้า':hour>=11&&hour<16?'มื้อเที่ยง':'มื้อเย็น');
- const body=normalizeQuantity(text.slice(meal?meal.length:0).trim());
+ const selectedMeal=match?match.label:(hour>=4&&hour<11?'มื้อเช้า':hour>=11&&hour<16?'มื้อเที่ยง':'มื้อเย็น');
+ const body=normalizeQuantity(text.slice(match?match.m[0].length:0).trim());
  const matches=[...body.matchAll(/(\d+(?:\.\d+)?)\s*(กิโลกรัม|มิลลิลิตร|กรัม|กก\.?|ฟอง|ชิ้น|ml|kg|g)/gi)];
  if(!matches.length)throw Error('ไม่พบปริมาณอาหาร');
  let cursor=0,items=[];
