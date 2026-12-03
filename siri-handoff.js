@@ -20,8 +20,9 @@ function parse(raw){
  if(!text||text.length>600)throw Error('คำสั่งว่างหรือยาวเกินไป');
  const meals=['มื้อเช้า','มื้อกลางวัน','มื้อเที่ยง','มื้อเย็น','ของว่าง','หลังออกกำลังกาย'];
  const meal=meals.find(m=>text.startsWith(m));
- if(!meal)throw Error('กรุณาเริ่มด้วยชื่อมื้อ เช่น มื้อเช้า');
- const body=normalizeQuantity(text.slice(meal.length).trim());
+ const hour=new Date().getHours();
+ const selectedMeal=meal||(hour>=4&&hour<11?'มื้อเช้า':hour>=11&&hour<16?'มื้อเที่ยง':'มื้อเย็น');
+ const body=normalizeQuantity(text.slice(meal?meal.length:0).trim());
  const matches=[...body.matchAll(/(\d+(?:\.\d+)?)\s*(กิโลกรัม|มิลลิลิตร|กรัม|กก\.?|ฟอง|ชิ้น|ml|kg|g)/gi)];
  if(!matches.length)throw Error('ไม่พบปริมาณอาหาร');
  let cursor=0,items=[];
@@ -45,7 +46,7 @@ function parse(raw){
  if(body.slice(cursor).replace(/(?:และ|กับ)|[\s,，+]/g,''))throw Error('มีข้อความที่ไม่เข้าใจท้ายคำสั่ง');
  const sum={};for(const x of items)sum[x.foodId]=(sum[x.foodId]||0)+x.qty;
  for(const [id,qty] of Object.entries(sum))if(qty>stock(id)+1e-7)throw Error('สต็อกไม่เพียงพอ: '+food(id).name);
- return {meal:mealLabel(meal),items};
+ return {meal:mealLabel(selectedMeal),items};
 }
 function clearHash(){history.replaceState(null,'',location.pathname+location.search);}
 function handoff(){
