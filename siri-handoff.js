@@ -4,13 +4,24 @@
 const PREFIX='voice=';
 let lastToken=null;
 function norm(s){return String(s||'').toLowerCase().replace(/[\s\u200b\-_.]/g,'');}
+function normalizeQuantity(s){
+ const digits={'ศูนย์':0,'หนึ่ง':1,'เอ็ด':1,'สอง':2,'ยี่':2,'สาม':3,'สี่':4,'ห้า':5,'หก':6,'เจ็ด':7,'แปด':8,'เก้า':9};
+ const scales={'สิบ':10,'ร้อย':100,'พัน':1000,'หมื่น':10000,'แสน':100000};
+ return s.replace(/[๐-๙]/g,c=>String(c.charCodeAt(0)-3664)).replace(/((?:ศูนย์|หนึ่ง|เอ็ด|สอง|ยี่|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|ร้อย|พัน|หมื่น|แสน)+)(?=\s*(?:กิโลกรัม|มิลลิลิตร|กรัม|กก\.?|ฟอง|ชิ้น|ml|kg|g))/gi,word=>{
+ let total=0,n=null;
+ for(const t of word.match(/ศูนย์|หนึ่ง|เอ็ด|สอง|ยี่|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|ร้อย|พัน|หมื่น|แสน/g)){
+ if(t in scales){total+=(n===null?1:n)*scales[t];n=null;}else n=digits[t];
+ }
+ return String(total+(n??0));
+ });
+}
 function parse(raw){
  const text=String(raw||'').trim();
  if(!text||text.length>600)throw Error('คำสั่งว่างหรือยาวเกินไป');
  const meals=['มื้อเช้า','มื้อกลางวัน','มื้อเที่ยง','มื้อเย็น','ของว่าง','หลังออกกำลังกาย'];
  const meal=meals.find(m=>text.startsWith(m));
  if(!meal)throw Error('กรุณาเริ่มด้วยชื่อมื้อ เช่น มื้อเช้า');
- const body=text.slice(meal.length).trim();
+ const body=normalizeQuantity(text.slice(meal.length).trim());
  const matches=[...body.matchAll(/(\d+(?:\.\d+)?)\s*(กิโลกรัม|มิลลิลิตร|กรัม|กก\.?|ฟอง|ชิ้น|ml|kg|g)/gi)];
  if(!matches.length)throw Error('ไม่พบปริมาณอาหาร');
  let cursor=0,items=[];
