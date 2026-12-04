@@ -1783,4 +1783,16 @@ html .tabs button.active{background:linear-gradient(135deg,#ffe29c,#ffc0d9,#c0df
 html .nc-game-wordmark{background:linear-gradient(180deg,#a9ddff,#ff9ed0 50%,#ffe179);background-clip:text;-webkit-background-clip:text;color:transparent!important;-webkit-text-stroke:.7px #35223e;text-shadow:none}
 </style><script>
 (function(){function paint(){document.querySelectorAll('.nc-food-card').forEach(e=>{const t=e.querySelector('.nc-card-category')?.textContent||'';e.dataset.ncPalette=t.includes('คาร์โบ')?'carb':t.includes('วิตามิน')?'vitamin':t.includes('ไขมัน')?'fat':'protein'})}paint();new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})})();
-</script></body></html>
+</script><style id="nc-sunset-contrast">
+html[data-nc-theme] body #dashboard .nc-home-hero{background:linear-gradient(125deg,#ffe26c 0%,#ffb677 28%,#ff8ec7 56%,#a6dfff 100%)!important;border:2px solid #30223f!important}
+html[data-nc-theme] body #dashboard .nc-home-macros{background:linear-gradient(115deg,#fff2ba,#ffd3e8 48%,#d1edff)!important;border:2px solid #30223f!important}
+html[data-nc-theme] body #dashboard .nc-home-hero :is(p,span,small),html[data-nc-theme] body #dashboard .nc-home-macros :is(span,small,b,strong){color:#30223f!important}
+html[data-nc-theme] body #dashboard .nc-home-hero :is(.nc-energy-heading,.nc-home-energy,.nc-home-cost strong){color:white!important;font-weight:900!important;-webkit-text-stroke:1.1px #211629;paint-order:stroke fill;text-shadow:1px 2px #211629}
+html[data-nc-theme] body #dashboard .nc-home-energy{font-size:clamp(48px,15vw,76px)!important;-webkit-text-stroke:2px #211629}
+html[data-nc-theme] body #dashboard .nc-home-energy small{-webkit-text-stroke:0;text-shadow:none}
+html[data-nc-theme] body #dashboard .nc-energy-track{background:#fff9!important}
+html[data-nc-theme] body #dashboard .nc-energy-track span{background:linear-gradient(90deg,#ffb400,#e9368c,#399ee8)!important}
+html[data-nc-theme] body .tabs{background:#fff4ed!important;border-color:#30223f!important}
+html[data-nc-theme] body .tabs button{color:#30223f!important}
+html[data-nc-theme] body :is(h1,h2,h3){color:#fff!important;-webkit-text-stroke:1px #211629;paint-order:stroke fill;text-shadow:1px 1px #211629;font-weight:900!important}
+</style></body></html>
