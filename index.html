@@ -1742,22 +1742,23 @@ function mealFoodList(lines){
  });
 })();
 </script><script src="usda-lookup.js?v=3" defer></script><script src="voice-inventory.js?v=3" defer></script><script src="siri-handoff.js?v=7" defer></script><style id="nc-vice-theme">
-html[data-nc-theme],:root{--nc-bg:#130f25;--nc-card:#231a38;--nc-surface:#231a38;--nc-text:#fff3f8;--nc-muted:#c7b7d6;--nc-border:#694667;--nc-accent:#ff83b4;--bg:#130f25;--card:#231a38;--text:#fff3f8;--muted:#c7b7d6;--border:#694667;--accent:#ff83b4;color-scheme:dark}
-html body{background:radial-gradient(ellipse at 90% 0%,#542344 0%,transparent 48%),radial-gradient(ellipse at 0% 35%,#25285c 0%,transparent 55%),#130f25!important;color:#fff3f8!important;font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif}
-html :is(h1,h2,h3,.nc-meal-v3-step){font-weight:850;letter-spacing:-.035em;color:#fff0f8!important}
-html :is(.card,.metric,.nc-home-hero,.nc-home-macros,.nc-food-card,.nc-meal-v3-card,.nc-picker-food,.nc-stock-summary-fold,.nc-home-meal,.nc-quantity-sheet,.nc-food-dialog,.nc-layout-picker){background:linear-gradient(145deg,#30203f,#201a35)!important;color:#fff3f8!important;border:1px solid #694667!important;box-shadow:0 5px 18px #09051555,inset 0 1px #ffffff0c}
-html :is(.sub,small,.nc-meal-v3-hint,label,.nc-card-category){color:#d2bfdc!important}
-html :is(input:not([type=checkbox]),select,textarea){background:#19152d!important;color:#fff3f8!important;border:1px solid #765777!important}
-html input::placeholder{color:#bba8c8!important}
-html :is(.btn,.nc-meal-v3-add,.nc-meal-v3-save){background:linear-gradient(115deg,#ffb27c,#fa83b5 55%,#bd91ff)!important;color:#25152f!important;border:0!important;font-weight:800;box-shadow:0 4px 16px #ff79b52b}
-html :is(.btn.secondary,.chip,.nc-layout-picker button,.nc-meal-v3-back){background:#322643!important;color:#f9e7fa!important;border:1px solid #765777!important;box-shadow:none}
-html :is(.chip[aria-pressed=true],.nc-layout-picker button[aria-pressed=true],.nc-picker-food[aria-pressed=true]){background:linear-gradient(120deg,#57324f,#383263)!important;border-color:#ff9cc9!important;color:#fff!important}
-html .tabs{background:#1c162e!important;border-color:#80557d!important;box-shadow:0 -5px 25px #09051588}
-html .tabs button{color:#d5c1e2!important}
-html .tabs button.active{background:linear-gradient(145deg,#52314d,#39305b)!important;color:#ffc2dd!important;border-color:#f58ebd!important}
-html .progress span{background:linear-gradient(90deg,#ffae80,#f77db7,#8e9fff)!important}
-html .nc-home-hero{background:linear-gradient(135deg,#552744,#362453 65%,#25375c)!important}
-html :is(.nc-home-extras,summary){color:#f7b6d8!important}
-html dialog::backdrop{background:#0b0719b8}
-html .btn.danger{background:#642b48!important;color:#ffd4e4!important}
+html[data-nc-theme],:root{--nc-bg:#fff0e6;--nc-card:#fff9f4;--nc-surface:#fff9f4;--nc-text:#30223f;--nc-muted:#66536e;--nc-border:#d8a8bb;--nc-accent:#a53e79;--bg:#fff0e6;--card:#fff9f4;--text:#30223f;--muted:#66536e;--border:#d8a8bb;--accent:#a53e79;color-scheme:light}
+html body{background:linear-gradient(165deg,#c49acb 0%,#f3b1c5 24%,#ffc6a5 53%,#ffe4b5 78%,#fff3e9 100%) fixed!important;color:#30223f!important;font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+html :is(h1,h2,h3,.nc-meal-v3-step){font-weight:850;letter-spacing:-.025em;color:#30223f!important}
+html :is(.card,.metric,.nc-home-hero,.nc-home-macros,.nc-food-card,.nc-meal-v3-card,.nc-picker-food,.nc-stock-summary-fold,.nc-home-meal,.nc-quantity-sheet,.nc-food-dialog,.nc-layout-picker){background:linear-gradient(145deg,#fffdf9,#fff1ed)!important;color:#30223f!important;border:1px solid #d8a8bb!important;box-shadow:0 5px 18px #74496a15,inset 0 1px #fff}
+html :is(.sub,small,.nc-meal-v3-hint,label,.nc-card-category){color:#66536e!important}
+html :is(input:not([type=checkbox]),select,textarea){background:#fffdfb!important;color:#30223f!important;border:1px solid #b98eae!important}
+html input::placeholder{color:#77647e!important}
+html :is(.btn,.nc-meal-v3-add,.nc-meal-v3-save){background:linear-gradient(115deg,#ffd18b,#f7a0b8 55%,#c4a4df)!important;color:#35223e!important;border:1px solid #c18eaf!important;font-weight:800;box-shadow:0 4px 12px #a6538420}
+html :is(.btn.secondary,.chip,.nc-layout-picker button,.nc-meal-v3-back){background:#fff5f5!important;color:#493353!important;border:1px solid #d1abc5!important;box-shadow:none}
+html :is(.chip[aria-pressed=true],.nc-layout-picker button[aria-pressed=true],.nc-picker-food[aria-pressed=true]){background:linear-gradient(120deg,#fbd0d7,#e4d1f3)!important;border-color:#a65a91!important;color:#35223e!important}
+html .tabs{background:#fff8f5!important;border-color:#cba0bd!important;box-shadow:0 -5px 25px #74496a20}
+html .tabs button{color:#66536e!important}
+html .tabs button.active{background:linear-gradient(145deg,#fbd1d9,#e4d1f3)!important;color:#493353!important;border-color:#b47ca7!important}
+html .progress span{background:linear-gradient(90deg,#f5a45f,#d95d9c,#8271c4)!important}
+html .nc-home-hero{background:linear-gradient(135deg,#f9c3d5,#ffe0b1 65%,#e0d0f4)!important}
+html :is(.nc-home-extras,summary){color:#493353!important}
+html dialog::backdrop{background:#30223f65}
+html .btn.danger{background:#ffe0e7!important;color:#8a214c!important}
+html :is(.nc-card-numbers,.nc-meal-v3-stat b,.nc-home-macro strong){color:#30223f!important}
 </style></body></html>
