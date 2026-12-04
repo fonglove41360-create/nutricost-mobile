@@ -195,7 +195,7 @@ function ingredientIcon(f){
  const fallback={'ไข่':'🥚','เนื้อสัตว์':'🥩','โปรตีน':'🥩','ปลาและอาหารทะเล':'🐟','ผัก':'🥬','ผลไม้':'🍎','ข้าวและธัญพืช':'🍚','นมและผลิตภัณฑ์นม':'🥛','ไขมัน':'🫒','เครื่องปรุง':'🧂'};
  return '<span aria-hidden="true" style="font-size:25px;line-height:1;display:inline-block;vertical-align:middle">'+(found?found[1]:fallback[f.group]||fallback[f.mainGroup]||'🍽️')+'</span>';
 }
-function ingredientName(f){return '<span style="display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle">'+ingredientIcon(f)+'<span style="min-width:0;overflow-wrap:anywhere">'+esc(f.name)+'</span></span>';}
+function ingredientName(f){return '<span style="display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle">'+ingredientIcon(f)+'<span style="min-width:0;overflow-wrap:anywhere">'+esc(String(f.name).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,''))+'</span></span>';}
 function ingredientCategory(f){
  const main=typeof ncIngredientMainGroup==='function'?ncIngredientMainGroup(f):(f.mainGroup||f.group);
  const groups={'โปรตีน':'โปรตีน','ไข่':'โปรตีน','เนื้อสัตว์':'โปรตีน','ปลาและอาหารทะเล':'โปรตีน','นมและผลิตภัณฑ์นม':'โปรตีน','ถั่วและผลิตภัณฑ์จากถั่ว':'โปรตีน','คาร์โบไฮเดรต':'คาร์โบไฮเดรต','ข้าวและธัญพืช':'คาร์โบไฮเดรต','หัวและอาหารประเภทแป้ง':'คาร์โบไฮเดรต','ขนมปังและเส้น':'คาร์โบไฮเดรต','วิตามิน':'วิตามิน','ผัก':'วิตามิน','ผลไม้':'วิตามิน','ไขมัน':'ไขมัน','น้ำมันและไขมัน':'ไขมัน','ถั่วและเมล็ดพืช':'ไขมัน','เครื่องปรุง':'เครื่องปรุง','ซอสและน้ำจิ้ม':'เครื่องปรุง','เครื่องเทศ':'เครื่องปรุง'};
