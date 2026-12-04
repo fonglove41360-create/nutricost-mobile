@@ -1770,4 +1770,17 @@ html :is(.card,.nc-food-card,.nc-meal-v3-card,.nc-picker-food){background:linear
 .nc-game-wordmark{font-family:"Black Ops One",Impact,sans-serif!important;font-weight:400!important;color:#fff!important;-webkit-text-stroke:1px #30213c;paint-order:stroke fill;text-shadow:2px 2px #30213c;letter-spacing:-.04em}
 </style><script>
 (function(){function brand(){document.querySelectorAll('h1,h2,.brand,.app-title').forEach(e=>{if(/^nutricost(?: mobile)?$/i.test(e.textContent.trim()))e.classList.add('nc-game-wordmark')})}brand();document.addEventListener('DOMContentLoaded',brand)})();
+</script><style id="nc-sunset-colors">
+html,html body{background:linear-gradient(155deg,#e3c0ef 0%,#ffb9d4 28%,#ffcf9d 58%,#fff0b9 80%,#c8e7ff 100%) fixed!important}
+html .nc-food-card{background:linear-gradient(145deg,#fff6fb,#f9c3db 70%,#e5c5f8)!important;color:#35223e!important;border-color:#d19bc2!important}
+html .nc-food-card[data-nc-palette="carb"]{background:linear-gradient(145deg,#fffbed,#ffe09a 75%,#ffc6a8)!important;border-color:#d9ad72!important}
+html .nc-food-card[data-nc-palette="vitamin"]{background:linear-gradient(145deg,#f4fdff,#b9e5ff 75%,#c7c9f9)!important;border-color:#91b9d9!important}
+html .nc-food-card[data-nc-palette="fat"]{background:linear-gradient(145deg,#fbf5ff,#dac2f8 75%,#f6c3e4)!important}
+html .nc-food-card :is(strong,b,.nc-card-numbers){color:#35223e!important}
+html .nc-food-card small{color:#59445f!important}
+html .nc-home-hero{background:linear-gradient(135deg,#ffefad,#ffb5d2 48%,#b8dcff 100%)!important}
+html .tabs button.active{background:linear-gradient(135deg,#ffe29c,#ffc0d9,#c0dfff)!important}
+html .nc-game-wordmark{background:linear-gradient(180deg,#a9ddff,#ff9ed0 50%,#ffe179);background-clip:text;-webkit-background-clip:text;color:transparent!important;-webkit-text-stroke:.7px #35223e;text-shadow:none}
+</style><script>
+(function(){function paint(){document.querySelectorAll('.nc-food-card').forEach(e=>{const t=e.querySelector('.nc-card-category')?.textContent||'';e.dataset.ncPalette=t.includes('คาร์โบ')?'carb':t.includes('วิตามิน')?'vitamin':t.includes('ไขมัน')?'fat':'protein'})}paint();new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})})();
 </script></body></html>
