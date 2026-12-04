@@ -38,7 +38,7 @@ input,select{background:var(--nc-panel);color:var(--nc-text);border:1px solid #4
 [data-nc-theme=ivory] .nc-easy-add{background:linear-gradient(120deg,#735cf4,#a27af8);box-shadow:0 7px 16px #735cf42b}
 .nc-play-icon{display:block;font-size:23px;margin-bottom:5px}
 .nc-meal-emoji{display:inline-grid;place-items:center;width:36px;height:36px;margin-right:8px;border-radius:13px;background:#f0eaff;font-size:21px;vertical-align:middle}
-</style></head><body><main><section id="dashboard"></section><section id="meals" class="hidden"></section><section id="inventory" class="hidden"></section><section id="catalog" class="hidden"></section><section id="settings" class="hidden"></section></main><nav class="tabs"><button data-tab="dashboard" class="active">◫<br>ภาพรวม</button><button data-tab="meals">✚<br>มื้ออาหาร</button><button data-tab="inventory">▣<br>คลัง</button><button data-tab="catalog">⌕<br>วัตถุดิบ</button><button data-tab="settings">⚙<br>ตั้งค่า</button></nav><script>
+</style><style>#nc-stock-form[hidden]{display:none!important}</style></head><body><main><section id="dashboard"></section><section id="meals" class="hidden"></section><section id="inventory" class="hidden"></section><section id="catalog" class="hidden"></section><section id="settings" class="hidden"></section></main><nav class="tabs"><button data-tab="dashboard" class="active">◫<br>ภาพรวม</button><button data-tab="meals">✚<br>มื้ออาหาร</button><button data-tab="inventory">▣<br>คลัง</button><button data-tab="catalog">⌕<br>วัตถุดิบ</button><button data-tab="settings">⚙<br>ตั้งค่า</button></nav><script>
 'use strict';
 const regularMeals=['มื้อเช้า','มื้อเที่ยง','มื้อเย็น'];
 const oldMealNames=new Map([['มื้อ 1',regularMeals[0]],['มื้อ 2',regularMeals[1]],['มื้อ 3',regularMeals[2]],['มื้อกลางวัน',regularMeals[1]]]);
@@ -425,10 +425,11 @@ drawInventory=function(){
  const nearest=lots.map(l=>l.expiry).filter(Boolean).sort()[0];
  return '<div class="nc-stock-tile"><span class="emoji">'+stockEmoji(f)+'</span><strong>'+esc(f.name)+'</strong><small>คงเหลือ</small><b>'+num(total)+' '+esc(unit(f))+'</b><div class="nc-stock-progress"><i style="width:'+pct+'%"></i></div><small'+(nearest&&nearest<localDate()?' class="nc-stock-warning"':'')+'>'+(nearest?'📅 หมดอายุ '+esc(nearest):'📦 '+lots.length+' ล็อต')+'</small></div>';
  }).join('');
- root.innerHTML='<div class="nc-stock-header"><div><h2>🧺 คลังของฉัน</h2><div class="sub">วัตถุดิบที่มีอยู่ในบ้าน</div></div><button class="btn small" onclick="document.getElementById(\'nc-stock-form\').open=true;document.getElementById(\'nc-stock-form\').scrollIntoView({behavior:\'smooth\'})">＋ ซื้อเพิ่ม</button></div>'+
+ root.innerHTML='<div class="nc-stock-header"><div><h2>🧺 คลังของฉัน</h2><div class="sub">วัตถุดิบที่มีอยู่ในบ้าน</div></div><button class="btn small" onclick="document.getElementById(\'nc-stock-form\').hidden=false;document.getElementById(\'nc-stock-form\').open=true;document.getElementById(\'nc-stock-form\').scrollIntoView({behavior:\'smooth\'})">＋ ซื้อเพิ่ม</button></div>'+
  '<div class="nc-stock-filters">'+groupsForStock.map(g=>'<button data-nc-stock-filter="'+esc(g)+'" class="'+(g===stockFilter?'active':'')+'">'+esc(g)+'</button>').join('')+'</div>'+
  '<div class="nc-stock-grid">'+(tiles||'<div class="sub">ยังไม่มีวัตถุดิบในหมวดนี้</div>')+'</div>'+
- '<details class="nc-stock-add" id="nc-stock-form"><summary>🛍️ เพิ่มวัตถุดิบที่ซื้อ</summary><div id="nc-stock-original"></div></details>';
+ '<details hidden class="nc-stock-add" id="nc-stock-form"><summary>เพิ่มวัตถุดิบที่ซื้อ</summary><div id="nc-stock-original"></div></details>';
+ const purchaseForm=root.querySelector('#nc-stock-form');purchaseForm.addEventListener('toggle',()=>{if(!purchaseForm.open)purchaseForm.hidden=true});
  const target=root.querySelector('#nc-stock-original');target.innerHTML=original;
  target.querySelectorAll('.list').forEach(el=>el.remove());
  const originalHeading=target.querySelector('h2');if(originalHeading)originalHeading.remove();
