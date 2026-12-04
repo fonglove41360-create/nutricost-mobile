@@ -187,16 +187,10 @@ function ingredientIcon(f){
 }
 function ingredientName(f){return '<span style="display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle">'+ingredientIcon(f)+'<span style="min-width:0;overflow-wrap:anywhere">'+esc(f.name)+'</span></span>';}
 function ingredientCategory(f){
- const group=f.group||f.mainGroup||'อื่น ๆ';
- const icons=new Map([
-  ['ไข่','🥚'],['เนื้อสัตว์','🥩'],['โปรตีน','🥩'],['ปลาและอาหารทะเล','🐟'],
-  ['นมและผลิตภัณฑ์นม','🥛'],['ถั่วและผลิตภัณฑ์จากถั่ว','🫘'],['ถั่วและเมล็ดพืช','🥜'],
-  ['ข้าวและธัญพืช','🍚'],['คาร์โบไฮเดรต','🍚'],['หัวและอาหารประเภทแป้ง','🥔'],['ขนมปังและเส้น','🍞'],
-  ['ผัก','🥦'],['วิตามิน','🥦'],['ผลไม้','🍎'],['ไขมัน','🥑'],['น้ำมันและไขมัน','🫒'],
-  ['เครื่องปรุง','🧂'],['ซอสและน้ำจิ้ม','🧂'],['เครื่องเทศ','🧂']
- ]);
- const icon=icons.get(group)||icons.get(f.mainGroup)||'🍽️';
- return '<span class="nc-card-category"><span aria-hidden="true">'+icon+'</span> '+esc(group)+'</span>';
+ const main=typeof ncIngredientMainGroup==='function'?ncIngredientMainGroup(f):(f.mainGroup||f.group);
+ const groups={'โปรตีน':'โปรตีน','ไข่':'โปรตีน','เนื้อสัตว์':'โปรตีน','ปลาและอาหารทะเล':'โปรตีน','นมและผลิตภัณฑ์นม':'โปรตีน','ถั่วและผลิตภัณฑ์จากถั่ว':'โปรตีน','คาร์โบไฮเดรต':'คาร์โบไฮเดรต','ข้าวและธัญพืช':'คาร์โบไฮเดรต','หัวและอาหารประเภทแป้ง':'คาร์โบไฮเดรต','ขนมปังและเส้น':'คาร์โบไฮเดรต','วิตามิน':'วิตามิน','ผัก':'วิตามิน','ผลไม้':'วิตามิน','ไขมัน':'ไขมัน','น้ำมันและไขมัน':'ไขมัน','ถั่วและเมล็ดพืช':'ไขมัน','เครื่องปรุง':'เครื่องปรุง','ซอสและน้ำจิ้ม':'เครื่องปรุง','เครื่องเทศ':'เครื่องปรุง'};
+ const group=groups[main]||groups[f.group]||'อื่น ๆ';
+ return '<span class="nc-card-category">'+esc(group)+'</span>';
 }
 function servingSummary(available,portion,measure){
  if(!Number.isFinite(portion)||portion<=0)return '';
