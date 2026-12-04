@@ -84,7 +84,7 @@ function ncMergeMealLines(lines){
   closeFoodDialog();$('#nc-food-dialog')?.remove();
   const dialog=document.createElement('dialog');dialog.id='nc-food-dialog';dialog.className='nc-food-dialog';
   dialog.innerHTML='<div class="nc-dialog-title"><h2></h2><button type="button" class="btn secondary small" aria-label="ปิดรายละเอียด">ปิด ×</button></div><div class="nc-food-body"></div>';
-  $('h2',dialog).textContent=f.name;$('.nc-dialog-title button',dialog).onclick=()=>dialog.close();
+  $('h2',dialog).innerHTML=ingredientName(f);$('.nc-dialog-title button',dialog).onclick=()=>dialog.close();
   const body=$('.nc-food-body',dialog);
   body.innerHTML='<p class="sub">'+esc(f.group)+' · ต่อ '+num(f.base)+' '+esc(unit(f))+'</p><div class="nc-detail-grid">'+[['พลังงาน',num(f.k)+' kcal'],['โปรตีน',num(f.p)+' g'],['คาร์บ',num(f.c)+' g'],['ไขมัน',num(f.f)+' g'],['น้ำตาล',f.sugar==null?'ยังไม่มีข้อมูล':num(f.sugar)+' g'],['โซเดียม',f.sodium==null?'ยังไม่มีข้อมูล':num(f.sodium)+' mg'],['ใยอาหาร',f.fiber==null?'ยังไม่มีข้อมูล':num(f.fiber)+' g'],['คงเหลือ',num(stock(f.id))+' '+esc(unit(f))]].map(([label,value])=>'<div><small>'+label+'</small><strong>'+value+'</strong></div>').join('')+'</div><button type="button" class="btn full nc-detail-edit">แก้ไขวัตถุดิบ</button>';
   $('.nc-detail-edit',body).onclick=()=>{
@@ -123,7 +123,7 @@ function ncMergeMealLines(lines){
    $('.nc-result-count',search).textContent=foods.length+' รายการ';
    for(const f of foods){
     const b=document.createElement('button');b.type='button';b.className='nc-food-card';b.dataset.foodId=f.id;
-    b.innerHTML=ingredientCategory(f)+'<strong>'+esc(f.name)+'</strong><span class="nc-card-numbers">'+ncUiIcon('k')+num(f.k)+' <small>kcal</small><span>'+ncUiIcon('p')+num(f.p)+' g โปรตีน</span></span><small>ต่อ '+num(f.base)+' '+esc(unit(f))+' · คงเหลือ '+num(stock(f.id))+'</small><span class="nc-card-more">รายละเอียด ↗</span>';
+    b.innerHTML=ingredientCategory(f)+'<strong>'+ingredientName(f)+'</strong><span class="nc-card-numbers">'+ncUiIcon('k')+num(f.k)+' <small>kcal</small><span>'+ncUiIcon('p')+num(f.p)+' g โปรตีน</span></span><small>ต่อ '+num(f.base)+' '+esc(unit(f))+' · คงเหลือ '+num(stock(f.id))+'</small><span class="nc-card-more">รายละเอียด ↗</span>';
     b.onclick=()=>openFood(f);list.append(b);
    }
    if(!foods.length){
@@ -154,7 +154,7 @@ function ncMergeMealLines(lines){
     const button=document.createElement('button');button.type='button';button.className='nc-food-card';button.style.display=tile.style.display;button.dataset.foodId=f.id;
     const lots=db.lots.filter(l=>l.foodId===f.id&&remaining(l)>0),expiry=lots.map(l=>l.expiry).filter(Boolean).sort()[0];
     const available=stock(f.id);
-    button.innerHTML=ingredientCategory(f)+'<strong>'+esc(f.name)+'</strong><span class="nc-card-numbers">'+num(available)+' <small>'+esc(unit(f))+'</small></span><small>'+(expiry?'หมดอายุ '+esc(expiry):lots.length+' ล็อต')+'</small>'+servingSummary(available,f.portion,unit(f));
+    button.innerHTML=ingredientCategory(f)+'<strong>'+ingredientName(f)+'</strong><span class="nc-card-numbers">'+num(available)+' <small>'+esc(unit(f))+'</small></span><small>'+(expiry?'หมดอายุ '+esc(expiry):lots.length+' ล็อต')+'</small>'+servingSummary(available,f.portion,unit(f));
     button.onclick=()=>openFood(f);tile.replaceWith(button);
    });grid.className='nc-compact-grid nc-inventory-grid';layoutPicker(grid,'inventory');observeCards(grid);
   }
@@ -171,6 +171,21 @@ function ncMergeMealLines(lines){
    const close=document.createElement('button');close.type='button';close.className='btn secondary small';close.textContent='ปิดการปรับยอด';close.onclick=()=>{option.hidden=true;option.open=false};option.append(close);
   }
  };
+function ingredientIcon(f){
+ const name=String(f.name||'').toLowerCase();
+ const svg=(body)=>'<svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28" style="display:inline-block;vertical-align:middle;flex:none">'+body+'</svg>';
+ const egg=(x,y,scale)=>'<g transform="translate('+x+' '+y+') scale('+scale+')"><path d="M0 9C0 3 4 -5 8 -5S16 3 16 9a8 8 0 1 1-16 0" fill="#ead4aa" stroke="#a98157" stroke-width="1"/><g fill="#79513a"><circle cx="5" cy="2" r="1.6"/><circle cx="10" cy="6" r="1.3"/><circle cx="4" cy="11" r="1.5"/><circle cx="11" cy="13" r="1.8"/><circle cx="8" cy="-1" r="1"/></g></g>';
+ if(/ไข่นกกระทา|quail egg/.test(name))return svg(egg(2,10,.85)+egg(15,7,.85));
+ if(/อกไก่|chicken breast/.test(name))return svg('<path d="M4 20C1 14 7 4 16 3c8-1 13 4 12 11-1 8-10 15-18 14-4 0-6-3-6-8Z" fill="#efa69c" stroke="#b76e69" stroke-width="1.4"/><path d="M7 21c6-3 12-9 17-13M10 25c6-2 11-6 14-10" fill="none" stroke="#ffd0bd" stroke-width="2" stroke-linecap="round"/>');
+ if(/หมู|pork/.test(name))return svg('<path d="M3 12C6 4 21 3 27 9c6 7-1 18-12 19C5 29 0 20 3 12Z" fill="#f3c4ae" stroke="#b98275" stroke-width="1.4"/><path d="M6 13c5-6 16-6 19-1 4 7-5 13-12 12-6 0-9-5-7-11Z" fill="#df8d8b"/><path d="M8 16l13-5M10 21l13-5" stroke="#f5b8a8" stroke-width="1.4"/>');
+ const rules=[
+ [/ไข่|egg/,'🥚'],[/ไก่|chicken/,'🍗'],[/เนื้อวัว|วัว|beef|สเต๊ก|สเต็ก/,'🥩'],[/แซลมอน|salmon|ปลา|fish/,'🐟'],[/กุ้ง|shrimp/,'🦐'],[/ปู|crab/,'🦀'],[/ปลาหมึก|squid/,'🦑'],[/กล้วย|banana/,'🍌'],[/แอปเปิ้ล|แอปเปิล|apple/,'🍎'],[/ส้ม|orange/,'🍊'],[/องุ่น|grape/,'🍇'],[/แตงโม/,'🍉'],[/สับปะรด/,'🍍'],[/มะม่วง/,'🥭'],[/สตรอว์เบอร์รี|สตรอเบอร์รี่/,'🍓'],[/อะโวคาโด/,'🥑'],[/มะเขือเทศ/,'🍅'],[/แครอท/,'🥕'],[/บรอกโคลี|บล็อกโคลี่|บร็อคโคลี่/,'🥦'],[/แตงกวา/,'🥒'],[/เห็ด/,'🍄'],[/มันฝรั่ง/,'🥔'],[/มันหวาน/,'🍠'],[/ข้าวโพด/,'🌽'],[/กระเทียม/,'🧄'],[/หอมใหญ่|หัวหอม/,'🧅'],[/พริก/,'🌶️'],[/ขนมปัง/,'🍞'],[/ข้าว|rice/,'🍚'],[/เส้น|พาสต้า|สปาเกตตี/,'🍝'],[/ชีส/,'🧀'],[/นม|โยเกิร์ต/,'🥛'],[/ถั่ว/,'🫘'],[/น้ำมัน/,'🫒'],[/เนย/,'🧈'],[/เกลือ/,'🧂'],[/น้ำผึ้ง/,'🍯']
+ ];
+ const found=rules.find(([re])=>re.test(name));
+ const fallback={'ไข่':'🥚','เนื้อสัตว์':'🥩','โปรตีน':'🥩','ปลาและอาหารทะเล':'🐟','ผัก':'🥬','ผลไม้':'🍎','ข้าวและธัญพืช':'🍚','นมและผลิตภัณฑ์นม':'🥛','ไขมัน':'🫒','เครื่องปรุง':'🧂'};
+ return '<span aria-hidden="true" style="font-size:25px;line-height:1;display:inline-block;vertical-align:middle">'+(found?found[1]:fallback[f.group]||fallback[f.mainGroup]||'🍽️')+'</span>';
+}
+function ingredientName(f){return '<span style="display:inline-flex;align-items:center;gap:6px;max-width:100%;vertical-align:middle">'+ingredientIcon(f)+'<span style="min-width:0;overflow-wrap:anywhere">'+esc(f.name)+'</span></span>';}
 function ingredientCategory(f){
  const group=f.group||f.mainGroup||'อื่น ๆ';
  const icons=new Map([
@@ -212,7 +227,7 @@ function servingSummary(available,portion,measure){
    const list=$('.nc-picker-results',block);list.replaceChildren();
    for(const f of items){
     const b=document.createElement('button');b.type='button';b.className='nc-picker-food';b.setAttribute('aria-pressed',String(select.value===f.id));
-    b.innerHTML='<span><strong>'+esc(f.name)+'</strong><small>'+esc(f.group)+' · '+num(f.k)+' kcal · โปรตีน '+num(f.p)+' g / '+num(f.base)+' '+esc(unit(f))+'</small></span><span>'+num(stock(f.id))+'<small>'+esc(unit(f))+' คงเหลือ</small></span>';
+    b.innerHTML='<span><strong>'+ingredientName(f)+'</strong><small>'+esc(f.group)+' · '+num(f.k)+' kcal · โปรตีน '+num(f.p)+' g / '+num(f.base)+' '+esc(unit(f))+'</small></span><span>'+num(stock(f.id))+'<small>'+esc(unit(f))+' คงเหลือ</small></span>';
     b.onclick=()=>{chosenFood=f.id;select.value=f.id;select.dispatchEvent(new Event('change'));chosenLabel();results();qty.focus()};
     list.append(b);
    }
