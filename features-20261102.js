@@ -66,11 +66,19 @@ function ncMergeMealLines(lines){
   if(scope==='inventory'){
    const header=document.querySelector('#inventory .nc-stock-header'),buy=header?.querySelector('button');
    if(buy){
-    const actions=document.createElement('div');actions.style.cssText='display:flex;align-items:center;gap:5px;flex-shrink:0';
-    buy.before(actions);actions.append(buy,bar);
-    bar.style.cssText='display:flex;gap:2px;margin:0;padding:2px;align-items:center';
-    $('button',bar).forEach(b=>{const label=b.querySelector('span')?.textContent||b.dataset.layout;b.setAttribute('aria-label',label);b.title=label;b.querySelector('span')?.remove();b.style.cssText='padding:5px;min-width:28px;min-height:32px;justify-content:center'});
-    header.style.flexWrap='wrap';
+    const actions=document.createElement('div');actions.className='nc-stock-actions';actions.style.cssText='display:flex;align-items:center;gap:6px;flex-shrink:0;position:relative';
+    const trigger=document.createElement('button');trigger.type='button';trigger.className='btn secondary small nc-layout-trigger';trigger.setAttribute('aria-label','เลือกรูปแบบคลัง');trigger.setAttribute('aria-expanded','false');trigger.style.cssText='padding:6px;min-width:36px;min-height:36px';
+    function refresh(){trigger.innerHTML=ncUiIcon(({mini:'mini',cards:'grid',rows:'rows'})[selected])+' ▾'}
+    function close(){bar.hidden=true;bar.style.display='none';trigger.setAttribute('aria-expanded','false')}
+    buy.before(actions);actions.append(buy,trigger,bar);
+    bar.style.cssText='position:absolute;right:0;top:100%;z-index:30;display:none;flex-direction:column;min-width:120px;margin:4px 0 0;padding:5px;background:var(--card,#fff);box-shadow:0 6px 18px #0002';
+    close();refresh();
+    trigger.onclick=()=>{if(!bar.hidden){close();return}bar.hidden=false;bar.style.display='flex';trigger.setAttribute('aria-expanded','true')};
+    $$('button',bar).forEach(button=>button.addEventListener('click',()=>{refresh();close()}));
+    header.style.cssText='display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px';
+    header.firstElementChild.style.cssText='min-width:0;flex:1';
+    const heading=header.querySelector('h2');if(heading)heading.style.fontSize='clamp(16px,5vw,22px)';
+    buy.style.cssText='white-space:nowrap;padding:6px 8px;font-size:12px';
    }else grid.before(bar);
   }else grid.before(bar);
   apply();
