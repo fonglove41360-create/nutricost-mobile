@@ -1,0 +1,17 @@
+{
+  "name": "nutricost-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "ios:prepare": "node scripts/prepare-ios.mjs",
+    "ios:add": "npm run ios:prepare && npx cap add ios",
+    "ios:sync": "npm run ios:prepare && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/ios": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}
