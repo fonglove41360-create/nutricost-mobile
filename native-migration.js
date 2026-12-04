@@ -31,7 +31,7 @@
   }
   function mount(){
     const settings=document.getElementById('settings');
-    if(!settings||document.getElementById('nc-native-import'))return;
+    if(!settings||!settings.children.length||document.getElementById('nc-native-import'))return;
     const section=document.createElement('div');
     section.id='nc-native-import';section.className='card';
     const title=document.createElement('h3');title.textContent='ย้ายข้อมูลจาก NutriCost เดิม';
@@ -68,5 +68,5 @@
     section.append(title,help,input,status,button);
     settings.append(section);
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+  function init(){mount();const root=document.getElementById('settings');if(root)new MutationObserver(mount).observe(root,{childList:true});}\n  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
