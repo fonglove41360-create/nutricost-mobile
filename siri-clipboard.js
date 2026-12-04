@@ -34,5 +34,5 @@ function setup(){
   wrap.append(title,info,btn,fallback,manual,status);
   target.prepend(wrap);
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+function init(){setup();const meals=document.getElementById('meals');if(meals)new MutationObserver(setup).observe(meals,{childList:true});}\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
