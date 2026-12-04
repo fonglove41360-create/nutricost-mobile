@@ -174,11 +174,11 @@ function ncMergeMealLines(lines){
    const trigger=document.createElement('button');trigger.type='button';trigger.className='btn secondary small nc-inventory-options';trigger.textContent='ตัวเลือก ⋯';trigger.setAttribute('aria-expanded','false');
    const menu=document.createElement('div');menu.className='nc-inventory-menu';menu.hidden=true;
    const action=document.createElement('button');action.type='button';action.className='btn secondary';action.textContent='ปรับยอดวัตถุดิบในคลัง';menu.append(action);
-   option.before(menu);option.hidden=true;
+   option.before(menu);option.hidden=true;option.style.display='none';
    $('.nc-stock-header',root).append(trigger);
    trigger.onclick=()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden))};
-   action.onclick=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');option.hidden=false;option.open=true;option.scrollIntoView({block:'nearest',behavior:enabled('motion')?'smooth':'auto'})};
-   const close=document.createElement('button');close.type='button';close.className='btn secondary small';close.textContent='ปิดการปรับยอด';close.onclick=()=>{option.hidden=true;option.open=false};option.append(close);
+   action.onclick=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');option.hidden=false;option.style.display='';option.open=true;option.scrollIntoView({block:'nearest',behavior:enabled('motion')?'smooth':'auto'})};
+   const close=document.createElement('button');close.type='button';close.className='btn secondary small';close.textContent='ปิดการปรับยอด';close.onclick=()=>{option.hidden=true;option.style.display='none';option.open=false};option.append(close);
   }
  };
 function ingredientIcon(f){
