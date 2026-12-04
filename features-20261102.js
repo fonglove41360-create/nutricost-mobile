@@ -63,7 +63,17 @@ function ncMergeMealLines(lines){
    const button=document.createElement('button');button.type='button';button.dataset.layout=value;button.innerHTML=ncUiIcon(icon)+'<span>'+label+'</span>';
    button.onclick=()=>{try{localStorage.setItem(key,value);selected=value;apply()}catch(e){toast('บันทึกรูปแบบไม่สำเร็จ')}};bar.append(button);
   }
-  grid.before(bar);apply();
+  if(scope==='inventory'){
+   const header=document.querySelector('#inventory .nc-stock-header'),buy=header?.querySelector('button');
+   if(buy){
+    const actions=document.createElement('div');actions.style.cssText='display:flex;align-items:center;gap:5px;flex-shrink:0';
+    buy.before(actions);actions.append(buy,bar);
+    bar.style.cssText='display:flex;gap:2px;margin:0;padding:2px;align-items:center';
+    $('button',bar).forEach(b=>{const label=b.querySelector('span')?.textContent||b.dataset.layout;b.setAttribute('aria-label',label);b.title=label;b.querySelector('span')?.remove();b.style.cssText='padding:5px;min-width:28px;min-height:32px;justify-content:center'});
+    header.style.flexWrap='wrap';
+   }else grid.before(bar);
+  }else grid.before(bar);
+  apply();
  }
  function foldStockSummary(root){
   const title=$$('.nc-extra-title',root).find(el=>el.textContent.includes('สรุปคลัง'));
