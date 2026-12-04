@@ -1702,7 +1702,7 @@ function mealFoodList(lines){
     <div class="row"><h3>มื้ออาหารวันนี้</h3><button class="btn small" onclick="ncEasyOpen(0)">＋ เพิ่มมื้อ</button></div>
     ${mealCards||'<p class="sub">วันนี้ยังไม่มีมื้ออาหารที่บันทึก</p>'}
    </section>
-   <div class="card row"><div><strong>${ncUiIcon('stock')} คลังพร้อมใช้</strong><p>${db.foods.filter(f=>stock(f.id)>0).length} วัตถุดิบคงเหลือ</p></div><button class="btn secondary small" onclick="show('inventory')">ดูคลัง →</button></div>
+   
   </div>`;
  };
  show(tab);
@@ -1741,4 +1741,23 @@ function mealFoodList(lines){
   if(root)new MutationObserver(function(){if(!root.querySelector('#nc-usda-main-button'))install();}).observe(root,{childList:true});
  });
 })();
-</script><script src="usda-lookup.js?v=3" defer></script><script src="voice-inventory.js?v=3" defer></script><script src="siri-handoff.js?v=7" defer></script></body></html>
+</script><script src="usda-lookup.js?v=3" defer></script><script src="voice-inventory.js?v=3" defer></script><script src="siri-handoff.js?v=7" defer></script><style id="nc-vice-theme">
+html[data-nc-theme],:root{--nc-bg:#130f25;--nc-card:#231a38;--nc-surface:#231a38;--nc-text:#fff3f8;--nc-muted:#c7b7d6;--nc-border:#694667;--nc-accent:#ff83b4;--bg:#130f25;--card:#231a38;--text:#fff3f8;--muted:#c7b7d6;--border:#694667;--accent:#ff83b4;color-scheme:dark}
+html body{background:radial-gradient(ellipse at 90% 0%,#542344 0%,transparent 48%),radial-gradient(ellipse at 0% 35%,#25285c 0%,transparent 55%),#130f25!important;color:#fff3f8!important;font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif}
+html :is(h1,h2,h3,.nc-meal-v3-step){font-weight:850;letter-spacing:-.035em;color:#fff0f8!important}
+html :is(.card,.metric,.nc-home-hero,.nc-home-macros,.nc-food-card,.nc-meal-v3-card,.nc-picker-food,.nc-stock-summary-fold,.nc-home-meal,.nc-quantity-sheet,.nc-food-dialog,.nc-layout-picker){background:linear-gradient(145deg,#30203f,#201a35)!important;color:#fff3f8!important;border:1px solid #694667!important;box-shadow:0 5px 18px #09051555,inset 0 1px #ffffff0c}
+html :is(.sub,small,.nc-meal-v3-hint,label,.nc-card-category){color:#d2bfdc!important}
+html :is(input:not([type=checkbox]),select,textarea){background:#19152d!important;color:#fff3f8!important;border:1px solid #765777!important}
+html input::placeholder{color:#bba8c8!important}
+html :is(.btn,.nc-meal-v3-add,.nc-meal-v3-save){background:linear-gradient(115deg,#ffb27c,#fa83b5 55%,#bd91ff)!important;color:#25152f!important;border:0!important;font-weight:800;box-shadow:0 4px 16px #ff79b52b}
+html :is(.btn.secondary,.chip,.nc-layout-picker button,.nc-meal-v3-back){background:#322643!important;color:#f9e7fa!important;border:1px solid #765777!important;box-shadow:none}
+html :is(.chip[aria-pressed=true],.nc-layout-picker button[aria-pressed=true],.nc-picker-food[aria-pressed=true]){background:linear-gradient(120deg,#57324f,#383263)!important;border-color:#ff9cc9!important;color:#fff!important}
+html .tabs{background:#1c162e!important;border-color:#80557d!important;box-shadow:0 -5px 25px #09051588}
+html .tabs button{color:#d5c1e2!important}
+html .tabs button.active{background:linear-gradient(145deg,#52314d,#39305b)!important;color:#ffc2dd!important;border-color:#f58ebd!important}
+html .progress span{background:linear-gradient(90deg,#ffae80,#f77db7,#8e9fff)!important}
+html .nc-home-hero{background:linear-gradient(135deg,#552744,#362453 65%,#25375c)!important}
+html :is(.nc-home-extras,summary){color:#f7b6d8!important}
+html dialog::backdrop{background:#0b0719b8}
+html .btn.danger{background:#642b48!important;color:#ffd4e4!important}
+</style></body></html>
