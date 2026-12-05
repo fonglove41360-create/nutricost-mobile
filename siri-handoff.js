@@ -3,7 +3,7 @@
 'use strict';
 const PREFIX='voice=';
 let lastToken=null;
-function norm(s){return String(s||'').toLowerCase().replace(/[\s\u200b\-_.]/g,'');}
+function norm(s){return String(s||'').toLowerCase().replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u200B\s\-_.]/gu,'');}
 function normalizeQuantity(s){
  const digits={'ศูนย์':0,'หนึ่ง':1,'เอ็ด':1,'สอง':2,'ยี่':2,'สาม':3,'สี่':4,'ห้า':5,'หก':6,'เจ็ด':7,'แปด':8,'เก้า':9};
  const scales={'สิบ':10,'ร้อย':100,'พัน':1000,'หมื่น':10000,'แสน':100000};
