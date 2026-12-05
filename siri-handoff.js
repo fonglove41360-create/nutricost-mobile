@@ -44,8 +44,12 @@ function parse(raw){
   if(!name)throw Error('ไม่พบชื่อวัตถุดิบก่อนปริมาณ');
   const quantity=Number(m[1]), spokenUnit=m[2].toLowerCase();
   if(!Number.isFinite(quantity)||quantity<=0)throw Error('ปริมาณไม่ถูกต้อง');
-  const candidates=db.foods.filter(f=>norm(f.name)===norm(name));
-  if(candidates.length!==1)throw Error(candidates.length?'ชื่อวัตถุดิบซ้ำ: '+name:'ไม่พบชื่อวัตถุดิบตรงกัน: '+name);
+  // Prefer exact names; accept a short spoken prefix only when it identifies one food.
+  // Never guess when two catalog items share the same short name.
+  const spoken=norm(name);
+  const exact=db.foods.filter(f=>norm(f.name)===spoken);
+  const candidates=exact.length?exact:db.foods.filter(f=>spoken.length>=3&&norm(f.name).startsWith(spoken));
+  if(candidates.length!==1)throw Error(candidates.length?'ชื่อเรียกไม่ชัดเจน มีวัตถุดิบหลายรายการ: '+name:'ไม่พบชื่อวัตถุดิบตรงกัน: '+name);
   const f=candidates[0],u=norm(unit(f));
   let qty=quantity;
   if(['กิโลกรัม','กก.','กก','kg'].includes(spokenUnit)){if(u!=='g'&&u!=='กรัม')throw Error('หน่วยไม่ตรงกับ '+f.name);qty*=1000;}
