@@ -1469,14 +1469,15 @@ drawInventory=function(){
  if(food&&!card.querySelector('#nc-purchase-group')){
   const label=document.createElement('label');label.textContent='1. เลือกหมวดหมู่';label.htmlFor='nc-purchase-group';
   const group=document.createElement('select');group.id='nc-purchase-group';
-  const existing=Array.from(new Set(db.foods.map(f=>f.group)));
-  existing.forEach(g=>group.add(new Option(g,g)));
+  const mainCategories=[['โปรตีน','🥩 หมู่ 1 โปรตีน'],['คาร์โบไฮเดรต','🍚 หมู่ 2 คาร์โบไฮเดรต'],['วิตามิน','🥦 หมู่ 3 ผัก'],['ผลไม้','🍎 หมู่ 4 ผลไม้'],['ไขมัน','🥑 หมู่ 5 ไขมัน'],['เครื่องปรุง','🧂 เครื่องปรุง'],['อื่น ๆ','📦 อื่น ๆ']];
+  const getMain=f=>window.ncIngredientMainGroup?window.ncIngredientMainGroup(f):(f.mainGroup||f.group);
+  mainCategories.forEach(([id,label])=>{if(db.foods.some(f=>getMain(f)===id))group.add(new Option(label,id))});
   const foodLabel=food.previousElementSibling;if(foodLabel&&foodLabel.tagName==='LABEL')foodLabel.textContent='2. เลือกวัตถุดิบ';
   food.parentNode.insertBefore(label,foodLabel||food);
   food.parentNode.insertBefore(group,foodLabel||food);
   function updateFood(){
    const previousId=food.value;
-   const matches=db.foods.filter(f=>f.group===group.value).sort((a,b)=>a.name.localeCompare(b.name,'th'));
+   const matches=db.foods.filter(f=>getMain(f)===group.value).sort((a,b)=>a.name.localeCompare(b.name,'th'));
    food.replaceChildren();
    matches.forEach(f=>food.add(new Option(f.name,f.id)));
    if(matches.some(f=>f.id===previousId))food.value=previousId;
