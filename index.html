@@ -1471,7 +1471,7 @@ drawInventory=function(){
   const group=document.createElement('select');group.id='nc-purchase-group';
   const mainCategories=[['โปรตีน','🥩 หมู่ 1 โปรตีน'],['คาร์โบไฮเดรต','🍚 หมู่ 2 คาร์โบไฮเดรต'],['วิตามิน','🥦 หมู่ 3 ผัก'],['ผลไม้','🍎 หมู่ 4 ผลไม้'],['ไขมัน','🥑 หมู่ 5 ไขมัน'],['เครื่องปรุง','🧂 เครื่องปรุง'],['อื่น ๆ','📦 อื่น ๆ']];
   const getMain=f=>window.ncIngredientMainGroup?window.ncIngredientMainGroup(f):(f.mainGroup||f.group);
-  mainCategories.forEach(([id,label])=>{if(db.foods.some(f=>getMain(f)===id))group.add(new Option(label,id))});
+  mainCategories.filter(([id])=>id!=='อื่น ๆ'||db.foods.some(f=>getMain(f)==='อื่น ๆ')).forEach(([id,label])=>group.add(new Option(label,id)));
   const foodLabel=food.previousElementSibling;if(foodLabel&&foodLabel.tagName==='LABEL')foodLabel.textContent='2. เลือกวัตถุดิบ';
   food.parentNode.insertBefore(label,foodLabel||food);
   food.parentNode.insertBefore(group,foodLabel||food);
