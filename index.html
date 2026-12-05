@@ -1890,36 +1890,56 @@ window.ncApplyUpdate=function(){
  location.replace(url.href);
 };
 </script><style>
-/* Purchase stock in a centered modal rather than scrolling down the page. */
-#inventory #nc-stock-form.nc-purchase-modal{position:fixed!important;inset:0!important;z-index:100050!important;display:flex!important;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);background:rgba(20,9,37,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-#inventory #nc-stock-form.nc-purchase-modal[hidden]{display:none!important}
-#inventory #nc-stock-form.nc-purchase-modal>summary{display:none!important}
-#inventory #nc-stock-form.nc-purchase-modal>#nc-stock-original{position:relative;width:min(100%,480px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff9ff;border:2px solid #743fa4;border-radius:24px;padding:50px 16px 18px;box-shadow:0 18px 65px rgba(20,5,40,.35)}
-#inventory #nc-stock-form.nc-purchase-modal #nc-stock-original>.card{margin:0!important;box-shadow:none!important}
-#inventory .nc-purchase-close{position:absolute;right:12px;top:10px;z-index:2;width:38px;height:38px;border:1px solid #8452a4;border-radius:50%;background:#fff;color:#321c42;font-size:25px;line-height:1;cursor:pointer}
+/* Stock purchase modal: fixed portal with independently scrollable form and visible close button. */
+#nc-stock-form.nc-purchase-modal{position:fixed!important;inset:0!important;z-index:100050!important;display:flex!important;align-items:stretch!important;justify-content:center!important;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)!important;background:rgba(20,9,37,.68)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;box-sizing:border-box!important}
+#nc-stock-form.nc-purchase-modal[hidden]{display:none!important}
+#nc-stock-form.nc-purchase-modal>summary{display:none!important}
+#nc-stock-form.nc-purchase-modal>#nc-stock-original{position:relative!important;flex:0 1 480px!important;min-height:0!important;height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#fff9ff!important;border:2px solid #743fa4!important;border-radius:24px!important;padding:64px 16px 28px!important;box-shadow:0 18px 65px rgba(20,5,40,.35)!important;box-sizing:border-box!important}
+#nc-stock-form.nc-purchase-modal #nc-stock-original>.card{margin:0!important;box-shadow:none!important}
+#nc-purchase-close-floating{position:fixed!important;right:24px;top:calc(env(safe-area-inset-top,0px) + 22px);z-index:100060!important;display:flex;align-items:center;justify-content:center;gap:5px;min-width:88px;height:42px;padding:0 12px;border:2px solid #743fa4;border-radius:24px;background:#fff!important;color:#321c42!important;font-size:16px;font-weight:800;box-shadow:0 3px 12px #18092744}
+#nc-purchase-close-floating[hidden]{display:none!important}
 body.nc-purchase-modal-open{overflow:hidden!important}
 </style>
 <script>
 function ncClosePurchaseModal(){
  const modal=document.getElementById('nc-stock-form');
- if(!modal)return;
- modal.open=false;modal.hidden=true;
+ const close=document.getElementById('nc-purchase-close-floating');
+ if(close)close.hidden=true;
+ if(modal){
+  modal.open=false;
+  modal.hidden=true;
+  modal.classList.remove('nc-purchase-modal');
+  const inventory=document.getElementById('inventory');
+  if(inventory&&modal.parentElement!==inventory)inventory.appendChild(modal);
+ }
  document.body.classList.remove('nc-purchase-modal-open');
 }
 function ncOpenPurchaseModal(){
  const modal=document.getElementById('nc-stock-form');
  if(!modal)return;
+ // Move outside app page containers so iOS Safari can scroll the dialog normally.
+ if(modal.parentElement!==document.body)document.body.appendChild(modal);
  modal.classList.add('nc-purchase-modal');
- const content=modal.querySelector('#nc-stock-original');
- if(content&&!content.querySelector('.nc-purchase-close')){
-  const close=document.createElement('button');close.type='button';close.className='nc-purchase-close';close.setAttribute('aria-label','ปิดหน้าต่าง');close.textContent='×';close.onclick=ncClosePurchaseModal;content.prepend(close);
+ let close=document.getElementById('nc-purchase-close-floating');
+ if(!close){
+  close=document.createElement('button');
+  close.id='nc-purchase-close-floating';
+  close.type='button';
+  close.textContent='× ยกเลิก';
+  close.setAttribute('aria-label','ยกเลิกและปิดหน้าต่างซื้อเพิ่ม');
+  close.onclick=ncClosePurchaseModal;
+  document.body.appendChild(close);
  }
  if(!modal.dataset.ncModalBound){
   modal.addEventListener('click',e=>{if(e.target===modal)ncClosePurchaseModal()});
-  modal.addEventListener('toggle',()=>{if(!modal.open)document.body.classList.remove('nc-purchase-modal-open')});
+  modal.addEventListener('toggle',()=>{if(!modal.open){document.body.classList.remove('nc-purchase-modal-open');const b=document.getElementById('nc-purchase-close-floating');if(b)b.hidden=true;}});
   modal.dataset.ncModalBound='1';
  }
- modal.hidden=false;modal.open=true;
+ modal.hidden=false;
+ modal.open=true;
+ close.hidden=false;
+ const content=modal.querySelector('#nc-stock-original');
+ if(content)content.scrollTop=0;
  document.body.classList.add('nc-purchase-modal-open');
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ncClosePurchaseModal()});
