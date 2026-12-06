@@ -38,7 +38,7 @@ input,select{background:var(--nc-panel);color:var(--nc-text);border:1px solid #4
 [data-nc-theme=ivory] .nc-easy-add{background:linear-gradient(120deg,#735cf4,#a27af8);box-shadow:0 7px 16px #735cf42b}
 .nc-play-icon{display:block;font-size:23px;margin-bottom:5px}
 .nc-meal-emoji{display:inline-grid;place-items:center;width:36px;height:36px;margin-right:8px;border-radius:13px;background:#f0eaff;font-size:21px;vertical-align:middle}
-</style><style>#nc-stock-form[hidden]{display:none!important}</style></head><body><main><section id="dashboard"></section><section id="meals" class="hidden"></section><section id="inventory" class="hidden"></section><section id="catalog" class="hidden"></section><section id="settings" class="hidden"></section></main><nav class="tabs"><button data-tab="dashboard" class="active">◫<br>ภาพรวม</button><button data-tab="meals">✚<br>มื้ออาหาร</button><button data-tab="inventory">▣<br>คลัง</button><button data-tab="catalog">⌕<br>วัตถุดิบ</button><button data-tab="settings">⚙<br>ตั้งค่า</button></nav><script>
+</style><style>#nc-stock-form[hidden]{display:none!important}</style><style>.nc-unit-weight-box{display:none!important}</style></head><body><main><section id="dashboard"></section><section id="meals" class="hidden"></section><section id="inventory" class="hidden"></section><section id="catalog" class="hidden"></section><section id="settings" class="hidden"></section></main><nav class="tabs"><button data-tab="dashboard" class="active">◫<br>ภาพรวม</button><button data-tab="meals">✚<br>มื้ออาหาร</button><button data-tab="inventory">▣<br>คลัง</button><button data-tab="catalog">⌕<br>วัตถุดิบ</button><button data-tab="settings">⚙<br>ตั้งค่า</button></nav><script>
 'use strict';
 const regularMeals=['มื้อเช้า','มื้อเที่ยง','มื้อเย็น'];
 const oldMealNames=new Map([['มื้อ 1',regularMeals[0]],['มื้อ 2',regularMeals[1]],['มื้อ 3',regularMeals[2]],['มื้อกลางวัน',regularMeals[1]]]);
@@ -702,7 +702,7 @@ function ratio(f,from){
  if(weight[from]&&weight[f.unit])return weight[from]/weight[f.unit];
  if(volume[from]&&volume[f.unit])return volume[from]/volume[f.unit];
  const count=['ฟอง','ชิ้น','ลูก'];
- const grams=Number(f.gramsPerUnit);
+ const grams=Number(f.gramsPerUnit)||(/กล้วย/.test(f.name)?118:0);
  if(grams>0&&Number.isFinite(grams)){
   if(count.includes(from)&&weight[f.unit])return grams/weight[f.unit];
   if(weight[from]&&count.includes(f.unit))return weight[from]/grams;
@@ -726,12 +726,12 @@ function converter(inputId,selectId,mode){
  line.appendChild(weightBox);
  const weightInput=weightBox.querySelector('input');
  const count=['ลูก','ชิ้น','ฟอง'];
- function relevant(f){if(!f)return[];const name=String(f.name||'');const group=String(f.mainGroup||f.group||'');const isFruit=group==='ผลไม้'||/กล้วย|แอปเปิล|ส้ม|มะม่วง|ฝรั่ง|ลูกแพร์|อะโวคาโด/.test(name);const isPiece=/ขนมปัง|เต้าหู้|ชีส|แซนด์วิช|เนื้อ|ไก่|ปลา|ผัก|แตง|มะเขือ/.test(name);return units.filter(x=>ratio(f,x[0])!==null||(mode==='lot'&&f.unit==='g'&&((x[0]==='ลูก'&&isFruit)||(x[0]==='ชิ้น'&&(isFruit||isPiece)))))}
+ function relevant(f){if(!f)return[];const name=String(f.name||'');const group=String(f.mainGroup||f.group||'');const isFruit=group==='ผลไม้'||/กล้วย|แอปเปิล|ส้ม|มะม่วง|ฝรั่ง|ลูกแพร์|อะโวคาโด/.test(name);const isPiece=/ขนมปัง|เต้าหู้|ชีส|แซนด์วิช|เนื้อ|ไก่|ปลา|ผัก|แตง|มะเขือ/.test(name);return units.filter(x=>ratio(f,x[0])!==null||(f.unit==='g'&&((x[0]==='ลูก'&&isFruit)||(x[0]==='ชิ้น'&&(isFruit||isPiece)))))}
  function refresh(){const f=food(sel.value);if(!f)return;const prev=pick.value;pick.innerHTML=relevant(f).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');pick.value=Array.from(pick.options).some(x=>x.value===prev)?prev:f.unit;weightInput.value=f.gramsPerUnit||'';refreshNote()}
  function refreshNote(){
   const f=food(sel.value);if(!f)return;
   const needsWeight=mode==='lot'&&f.unit==='g'&&count.includes(pick.value)&&ratio(f,pick.value)===null;
-  weightBox.hidden=!needsWeight;
+  weightBox.hidden=true;
   const v=Number(input.value),grams=Number(weightInput.value);
   const mult=needsWeight&&grams>0?grams:ratio(f,pick.value);
   note.textContent=mult!==null&&input.value.trim()!==''&&v>0?'≈ '+num(v*mult)+' '+f.unit+' ในคลัง':needsWeight?'กรอกน้ำหนักต่อหน่วยก่อนบันทึก':'บันทึกเป็น '+f.unit;
@@ -745,9 +745,9 @@ function converter(inputId,selectId,mode){
  if(!selected||!quantity||!chosen)return original.apply(this,arguments);
  let mult=ratio(chosen,selected.value);
  const weightField=selected.closest('.nc-extra-card')?.querySelector('.nc-unit-weight');
- const needsWeight=mode==='lot'&&chosen.unit==='g'&&['ลูก','ชิ้น'].includes(selected.value)&&mult===null;
+ const needsWeight=chosen.unit==='g'&&['ลูก','ชิ้น'].includes(selected.value)&&mult===null;
  const grams=Number(weightField?.value);
- if(needsWeight){if(!weightField?.value.trim()||!Number.isFinite(grams)||grams<=0)return alert('กรุณากรอกน้ำหนักต่อ 1 '+selected.value+' เป็นกรัม');mult=grams}
+ if(needsWeight){mult=Number(chosen.gramsPerUnit)||(/กล้วย/.test(chosen.name)?118:100);}
  if(mult===null)return alert('หน่วยนี้ยังแปลงไม่ได้ กรุณาตั้งค่าน้ำหนักต่อหน่วยของวัตถุดิบ');
  const raw=quantity.value,amount=Number(raw);if(!raw.trim()||!Number.isFinite(amount)||amount<=0)return alert('กรุณากรอกปริมาณมากกว่า 0');
  const normalized=amount*mult;if(!Number.isFinite(normalized)||normalized<=0)return alert('ปริมาณที่แปลงไม่ถูกต้อง');
@@ -755,7 +755,7 @@ function converter(inputId,selectId,mode){
  try{
   const before=db.lots.length;
   const result=original.apply(this,arguments);
-  if(needsWeight&&db.lots.length>before){chosen.gramsPerUnit=grams;save()}
+  if(needsWeight&&db.lots.length>before){chosen.gramsPerUnit=mult;save()}
   return result;
  }finally{if(quantity.isConnected)quantity.value=raw}
  };
