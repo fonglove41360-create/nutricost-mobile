@@ -417,7 +417,7 @@ drawInventory=function(){
  const total=lots.reduce((s,l)=>s+remaining(l),0),purchased=lots.reduce((s,l)=>s+l.qty,0);
  const pct=Math.max(0,Math.min(100,purchased?total/purchased*100:0));
  const nearest=lots.map(l=>l.expiry).filter(Boolean).sort()[0];
- return '<div class="nc-stock-tile"><span class="emoji">'+stockEmoji(f)+'</span><strong>'+esc(f.name)+'</strong><small>คงเหลือ</small><b>'+num(total)+' '+esc(unit(f))+'</b><div class="nc-stock-progress"><i style="width:'+pct+'%"></i></div><small'+(nearest&&nearest<localDate()?' class="nc-stock-warning"':'')+'>'+(nearest?'📅 หมดอายุ '+esc(nearest):'📦 '+lots.length+' ล็อต')+'</small></div>';
+ return '<div class="nc-stock-tile"><span class="emoji">'+stockEmoji(f)+'</span><strong>'+esc(f.name)+'</strong><small>คงเหลือ</small><b>'+num(total)+' '+esc(unit(f))+'</b><div class="nc-stock-progress"><i style="width:'+pct+'%"></i></div><small'+(nearest&&nearest<localDate()?' class="nc-stock-warning"':'')+'>'+(nearest?'📅 หมดอายุ '+esc(nearest):'📦 '+lots.length+' ล็อต')+'</small><button type="button" class="nc-stock-edit-btn" onclick="ncEditStockLots(\''+esc(f.id)+'\')">✏️ แก้ไขจำนวน</button></div>';
  }).join('');
  root.innerHTML='<div class="nc-stock-header"><div><h2>🧺 คลังของฉัน</h2><div class="sub">วัตถุดิบที่มีอยู่ในบ้าน</div></div><button class="btn small" onclick="ncOpenPurchaseModal()">＋ ซื้อเพิ่ม</button></div>'+
  '<div class="nc-stock-filters">'+groupsForStock.map(g=>'<button data-nc-stock-filter="'+esc(g)+'" class="'+(g===stockFilter?'active':'')+'">'+esc(g)+'</button>').join('')+'</div>'+
@@ -1947,4 +1947,47 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')ncClosePurchaseModal
 #nc-stock-form #nc-stock-original .nc-quantity-unit{align-items:stretch!important}
 #nc-stock-form #nc-stock-original .nc-quantity-unit input#lotQty{flex:1 1 0!important;min-width:0!important;width:100%!important}
 #nc-stock-form #nc-stock-original .nc-quantity-unit+.nc-quantity-hint{display:none!important}
-</style></body></html>
+</style><style>
+.nc-stock-edit-btn{width:100%;margin-top:12px;padding:9px 5px;border:1.5px solid #8752a6;border-radius:12px;background:#fff;color:#45275a;font-size:14px;font-weight:750}
+#nc-stock-edit-overlay{position:fixed;inset:0;z-index:110000;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:#1b0d2dbb}
+#nc-stock-edit-overlay[hidden]{display:none!important}
+#nc-stock-edit-panel{width:min(100%,480px);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff8ff;border:2px solid #8252a7;border-radius:22px;padding:20px;color:#2b1b39}
+#nc-stock-edit-panel h3{margin:0 0 10px;font-size:22px}
+#nc-stock-edit-panel .nc-edit-lot{background:#fff;border:1px solid #bb9acb;border-radius:14px;padding:14px;margin:12px 0}
+#nc-stock-edit-panel label{display:block;font-size:15px;font-weight:700;margin:12px 0 6px}
+#nc-stock-edit-panel input{width:100%;min-width:0;height:54px;border:2px solid #8554a7;border-radius:13px;padding:10px 13px;background:#fff;color:#2b1b39;-webkit-text-fill-color:#2b1b39;font-size:19px}
+#nc-stock-edit-panel .nc-edit-note{font-size:13px;color:#6a5a72;line-height:1.5}
+#nc-stock-edit-panel .nc-edit-actions{display:flex;gap:10px;position:sticky;bottom:0;background:#fff8ff;padding-top:12px}
+#nc-stock-edit-panel button{flex:1;min-height:48px;border-radius:12px;border:2px solid #8252a7;background:white;color:#45275a;font-weight:800}
+#nc-stock-edit-panel button.nc-save{background:#935de9;color:white}
+</style>
+<script>
+function ncCloseStockEdit(){const e=document.getElementById('nc-stock-edit-overlay');if(e)e.hidden=true}
+function ncEditStockLots(foodId){
+ const f=food(foodId);if(!f)return;
+ const lots=db.lots.filter(l=>l.foodId===foodId);
+ if(!lots.length)return alert('ยังไม่มีรายการซื้อ');
+ let overlay=document.getElementById('nc-stock-edit-overlay');
+ if(!overlay){overlay=document.createElement('div');overlay.id='nc-stock-edit-overlay';overlay.hidden=true;overlay.innerHTML='<div id="nc-stock-edit-panel" role="dialog" aria-modal="true"></div>';overlay.onclick=e=>{if(e.target===overlay)ncCloseStockEdit()};document.body.appendChild(overlay)}
+ const panel=overlay.firstElementChild;
+ panel.innerHTML='<h3>✏️ แก้ไข '+esc(f.name)+'</h3><div class="nc-edit-note">แก้จำนวนที่ซื้อในแต่ละล็อต ระบบจะคำนวณยอดคงเหลือใหม่โดยรักษาจำนวนที่ใช้ไปแล้ว</div>'+
+ lots.map((l,i)=>'<div class="nc-edit-lot"><strong>ล็อตที่ '+(i+1)+'</strong><div class="nc-edit-note">ใช้ไปแล้ว '+num(l.used)+' '+esc(unit(f))+' · คงเหลือ '+num(remaining(l))+' '+esc(unit(f))+'</div><label>จำนวนที่ซื้อทั้งหมด ('+esc(unit(f))+')</label><input data-lot-id="'+esc(l.id)+'" type="number" inputmode="decimal" step="any" min="'+n(l.used)+'" value="'+l.qty+'"><label>ราคาซื้อ (บาท)</label><input data-price-id="'+esc(l.id)+'" type="number" inputmode="decimal" step="any" min="0" value="'+l.price+'"></div>').join('')+
+ '<div class="nc-edit-actions"><button type="button" onclick="ncCloseStockEdit()">ยกเลิก</button><button type="button" class="nc-save" onclick="ncSaveStockLots()">บันทึก</button></div>';
+ overlay.hidden=false;panel.scrollTop=0;
+}
+function ncSaveStockLots(){
+ const panel=document.getElementById('nc-stock-edit-panel');if(!panel)return;
+ const changes=[];
+ for(const el of panel.querySelectorAll('[data-lot-id]')){
+  const lot=db.lots.find(l=>l.id===el.dataset.lotId);
+  const priceEl=[...panel.querySelectorAll('[data-price-id]')].find(x=>x.dataset.priceId===el.dataset.lotId);
+  if(!lot||!priceEl)return alert('ไม่พบข้อมูลล็อต กรุณาเปิดใหม่');
+  const qty=Number(el.value),price=Number(priceEl.value);
+  if(!el.value.trim()||!Number.isFinite(qty)||qty<=0||qty<n(lot.used))return alert('จำนวนต้องมากกว่าศูนย์ และไม่น้อยกว่าที่ใช้ไปแล้ว');
+  if(!priceEl.value.trim()||!Number.isFinite(price)||price<0)return alert('กรุณาระบุราคาที่ถูกต้อง');
+  changes.push({lot,qty,price});
+ }
+ for(const c of changes){c.lot.qty=c.qty;c.lot.price=c.price}
+ save();ncCloseStockEdit();drawInventory();
+}
+</script></body></html>
