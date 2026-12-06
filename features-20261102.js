@@ -190,6 +190,7 @@ function ncMergeMealLines(lines){
   }
  };
 function ingredientIcon(f){
+ const custom=String(f.name||'').match(/^\s*((?:\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)+)/u);if(custom)return '<span aria-hidden="true" style="font-size:25px;line-height:1;display:inline-block;vertical-align:middle">'+esc(custom[1])+'</span>';
  const name=String(f.name||'').toLowerCase();
  const svg=(body)=>'<svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28" style="display:inline-block;vertical-align:middle;flex:none">'+body+'</svg>';
  const egg=(x,y,scale)=>'<g transform="translate('+x+' '+y+') scale('+scale+')"><path d="M0 9C0 3 4 -5 8 -5S16 3 16 9a8 8 0 1 1-16 0" fill="#ead4aa" stroke="#a98157" stroke-width="1"/><g fill="#79513a"><circle cx="5" cy="2" r="1.6"/><circle cx="10" cy="6" r="1.3"/><circle cx="4" cy="11" r="1.5"/><circle cx="11" cy="13" r="1.8"/><circle cx="8" cy="-1" r="1"/></g></g>';
