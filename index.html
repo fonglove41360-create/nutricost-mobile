@@ -2078,4 +2078,35 @@ function ncSaveStockCorrection(){
  for(const [l,qty] of changes)l.qty=qty;
  save();ncCloseStockCorrection();drawInventory();
 }
+</script><style id="nc-compact-stock-edit-202612">
+#inventory .nc-stock-correct-trigger,#inventory .nc-stock-edit-btn{display:none!important}
+#inventory .nc-stock-header-actions{gap:6px!important}
+#inventory .nc-stock-correct-menu-wrap{position:relative;display:inline-flex;align-items:center}
+#inventory .nc-stock-correct-menu-toggle{width:45px;min-width:45px;height:45px;border:2px solid #8550a3;border-radius:14px;background:#fff6ff;color:#4d2761;font-size:24px;font-weight:800}
+#inventory .nc-stock-correct-menu{position:absolute;top:calc(100% + 7px);right:0;z-index:120;width:185px;padding:7px;background:#fff8ff;border:2px solid #8755a5;border-radius:15px;box-shadow:0 12px 35px #2d174333}
+#inventory .nc-stock-correct-menu[hidden]{display:none!important}
+#inventory .nc-stock-correct-menu button{display:block;width:100%;min-height:43px;border:0;border-radius:10px;background:transparent;color:#3e2551;font-size:15px;font-weight:750;text-align:left;padding:8px}
+#meals #nc-presets{display:none!important}
+#meals .nc-meal-v3-card:has(.nc-meal-v3-save)>.nc-meal-v3-step{display:none!important}
+</style>
+<script>
+(function(){
+ const previous=drawInventory;
+ drawInventory=function(){
+  previous();
+  const root=document.getElementById('inventory');
+  const actions=root&&root.querySelector('.nc-stock-header-actions');
+  if(!actions)return;
+  const wrap=document.createElement('div');
+  wrap.className='nc-stock-correct-menu-wrap';
+  wrap.innerHTML='<button type="button" class="nc-stock-correct-menu-toggle" aria-label="ตัวเลือกคลัง" aria-expanded="false">⋯</button><div class="nc-stock-correct-menu" hidden><button type="button">✏️ แก้ไขจำนวน</button></div>';
+  actions.appendChild(wrap);
+  const toggle=wrap.querySelector('.nc-stock-correct-menu-toggle'),menu=wrap.querySelector('.nc-stock-correct-menu');
+  toggle.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))};
+  menu.querySelector('button').onclick=()=>{menu.hidden=true;ncOpenStockCorrection()};
+  document.addEventListener('click',e=>{if(wrap.isConnected&&!wrap.contains(e.target)){menu.hidden=true;toggle.setAttribute('aria-expanded','false')}},{once:false});
+ };
+ const previousMeals=drawMeals;
+ drawMeals=function(){previousMeals();const panel=document.querySelector('#meals #nc-presets');if(panel)panel.remove()};
+})();
 </script></body></html>
