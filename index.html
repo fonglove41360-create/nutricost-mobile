@@ -726,7 +726,7 @@ function converter(inputId,selectId,mode){
  line.appendChild(weightBox);
  const weightInput=weightBox.querySelector('input');
  const count=['ลูก','ชิ้น','ฟอง'];
- function relevant(f){if(!f)return[];return units.filter(x=>ratio(f,x[0])!==null||(mode==='lot'&&f.unit==='g'&&count.includes(x[0])&&(x[0]==='ลูก'||x[0]==='ชิ้น')))}
+ function relevant(f){if(!f)return[];const name=String(f.name||'');const group=String(f.mainGroup||f.group||'');const isFruit=group==='ผลไม้'||/กล้วย|แอปเปิล|ส้ม|มะม่วง|ฝรั่ง|ลูกแพร์|อะโวคาโด/.test(name);const isPiece=/ขนมปัง|เต้าหู้|ชีส|แซนด์วิช|เนื้อ|ไก่|ปลา|ผัก|แตง|มะเขือ/.test(name);return units.filter(x=>ratio(f,x[0])!==null||(mode==='lot'&&f.unit==='g'&&((x[0]==='ลูก'&&isFruit)||(x[0]==='ชิ้น'&&(isFruit||isPiece)))))}
  function refresh(){const f=food(sel.value);if(!f)return;const prev=pick.value;pick.innerHTML=relevant(f).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');pick.value=Array.from(pick.options).some(x=>x.value===prev)?prev:f.unit;weightInput.value=f.gramsPerUnit||'';refreshNote()}
  function refreshNote(){
   const f=food(sel.value);if(!f)return;
