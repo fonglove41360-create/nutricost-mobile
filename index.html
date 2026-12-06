@@ -2165,4 +2165,30 @@ dialog.nc-quantity-sheet>div:first-child button{flex:0 0 auto!important}
 #nc-stock-form .nc-inline-purchase-unit:has(.nc-unit-weight-box:not([hidden])){position:relative}
 #nc-stock-form .nc-inline-purchase-unit .nc-unit-weight-box:not([hidden]){position:absolute;top:calc(100% + 7px);right:0;width:min(280px,75vw);z-index:10;box-shadow:0 8px 22px #2b16452b}
 #nc-stock-form .nc-inline-purchase-unit .nc-unit-weight-box[hidden]{display:none!important}
-</style></body></html>
+</style><style id="nc-create-dialog-final">
+#nc-create-dialog{position:fixed;inset:0;margin:auto;width:min(94vw,520px);max-width:94vw;max-height:88dvh;padding:0;border:1px solid #8552a8;border-radius:24px;background:#fff9ff;color:#281b36;box-shadow:0 20px 70px #24103366;overflow:hidden;z-index:2147483647}
+#nc-create-dialog::backdrop{background:#24133399}
+#nc-create-dialog .nc-create-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e4d6ed;font-size:19px;font-weight:800}
+#nc-create-dialog .nc-create-head button{background:#f0e5f7;color:#392449;border:0;border-radius:12px;padding:10px 14px}
+#nc-create-dialog .nc-create-body{overflow:auto;max-height:calc(88dvh - 72px);padding:18px 20px;overscroll-behavior:contain;box-sizing:border-box}
+#nc-create-dialog .nc-create-body>.card{display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;width:100%!important;box-sizing:border-box}
+#nc-create-dialog .nc-create-body>.card>strong:first-child{display:none}
+#nc-create-dialog input,#nc-create-dialog select{max-width:100%;box-sizing:border-box;border-radius:12px!important}
+#nc-create-dialog label{display:block;margin:14px 0 7px}
+</style><script>
+(function(){
+function openCreateDialog(form){
+ if(!form)return;
+ let d=document.getElementById('nc-create-dialog');
+ if(!d){d=document.createElement('dialog');d.id='nc-create-dialog';d.innerHTML='<div class="nc-create-head"><span>เพิ่มวัตถุดิบใหม่</span><button type="button">✕ ปิด</button></div><div class="nc-create-body"></div>';document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>{d.querySelector('.nc-create-body').replaceChildren();drawCatalog()});}
+ d.querySelector('.nc-create-body').replaceChildren(form);form.style.display='block';if(!d.open)d.showModal();
+}
+document.addEventListener('click',function(e){
+ const t=e.target.closest('summary,button');if(!t||!t.closest('#catalog'))return;
+ if(!/เพิ่มวัตถุดิบ/.test(t.textContent)||/จัดการ/.test(t.textContent))return;
+ const form=document.querySelector('#catalog #newName')?.closest('.card');if(!form)return;
+ e.preventDefault();e.stopImmediatePropagation();openCreateDialog(form);
+},true);
+const prev=drawCatalog;drawCatalog=function(){const d=document.getElementById('nc-create-dialog');if(d?.open){d.querySelector('.nc-create-body').replaceChildren();d.close();}return prev.apply(this,arguments)};
+})();
+</script></body></html>
