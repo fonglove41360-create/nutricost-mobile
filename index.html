@@ -408,7 +408,7 @@ const groupsForStock=['ทั้งหมด','เนื้อสัตว์','
 function stockEmoji(f){const g=f?.group||'',name=f?.name||'';if(g.includes('เครื่องปรุง')||/ซอส|น้ำปลา|ซีอิ๊ว|เกลือ|น้ำตาล/.test(name))return '🧂';if(g.includes('เนื้อ'))return '🥩';if(g.includes('ไข่'))return '🥚';if(g.includes('ผัก'))return '🥦';if(g.includes('แป้ง')||g.includes('ข้าว'))return '🍚';if(g.includes('ผลไม้'))return '🍎';if(g.includes('ปลา'))return '🐟';return '🛒'}
 const previousInventory=drawInventory;
 drawInventory=function(){
- previousInventory();
+ const detached=document.querySelector('body > #nc-stock-form');if(detached){detached.remove();document.body.classList.remove('nc-purchase-modal-open');const close=document.getElementById('nc-purchase-close-floating');if(close)close.hidden=true;} previousInventory();
  const root=document.getElementById('inventory');
  const original=root.innerHTML;
  const active=db.foods.filter(f=>stock(f.id)>0&&(stockFilter==='ทั้งหมด'||f.group===stockFilter));
@@ -710,7 +710,7 @@ function ratio(f,from){
  return null;
 }
 function converter(inputId,selectId,mode){
- const input=document.getElementById(inputId),sel=document.getElementById(selectId);if(!input||!sel)return;
+ const scope=document.getElementById(mode==='lot'?'inventory':'meals');const input=scope?.querySelector('#'+inputId),sel=scope?.querySelector('#'+selectId);if(!input||!sel)return;
  const line=document.createElement('div');line.className='nc-extra-card';
  line.innerHTML='<div class="nc-extra-title">🔁 หน่วยที่กรอก</div><div class="nc-extra-row"><select class="nc-convert-unit"></select><span class="nc-extra-small nc-convert-note"></span></div>';
  const anchor=input.closest('.nc-quantity-unit')||input;
@@ -741,7 +741,7 @@ function converter(inputId,selectId,mode){
  const action=mode==='meal'?'addDraft':'addLot',original=window[action];
  if(typeof original==='function'&&!window['ncWrapped'+action]){
  window['ncWrapped'+action]=true;
- window[action]=function(){const selected=document.querySelector(mode==='meal'?'#meals .nc-convert-unit':'#nc-stock-form .nc-convert-unit');const quantity=document.getElementById(inputId),chosen=food(document.getElementById(selectId)?.value);
+ window[action]=function(){const selected=document.querySelector(mode==='meal'?'#meals .nc-convert-unit':'#nc-stock-form .nc-convert-unit');const scope=selected?.closest(mode==='meal'?'#meals':'#nc-stock-form');const quantity=scope?.querySelector('#'+inputId),chosen=food(scope?.querySelector('#'+selectId)?.value);
  if(!selected||!quantity||!chosen)return original.apply(this,arguments);
  let mult=ratio(chosen,selected.value);
  const weightField=selected.closest('.nc-extra-card')?.querySelector('.nc-unit-weight');
