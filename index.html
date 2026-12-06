@@ -1712,31 +1712,7 @@ function mealFoodList(lines){
 [data-nc-theme=ivory] .nc-picker-groups .chip{background:#f4f7f6;color:#172b25;border-color:#000}
 [data-nc-theme=ivory] .nc-picker-groups .chip[aria-pressed=true]{background:#27624e;color:#fff}
 [data-nc-theme=ivory] #nc-meal-query::placeholder{color:#58655f;opacity:1}
-</style><script>
-/* USDA entry is embedded in the HTML so it is visible even if a deferred script fails. */
-(function(){
- function install(){
-  const catalog=document.getElementById('catalog');
-  if(!catalog)return;
-  let btn=document.getElementById('nc-usda-main-button');
-  if(!btn){
-   btn=document.createElement('button');btn.id='nc-usda-main-button';btn.type='button';
-   btn.textContent='🔎 ค้นหาสารอาหารออนไลน์ USDA';
-   btn.style.cssText='display:block;width:100%;padding:15px;margin:12px 0;background:#176c56;color:white;border:2px solid #fff;border-radius:12px;font-size:15px;font-weight:700';
-   btn.onclick=function(){
-    if(typeof window.ncUsdaOpen==='function')window.ncUsdaOpen();
-    else alert('ยังโหลดระบบ USDA ไม่สำเร็จ กรุณาเปิดหน้าใหม่อีกครั้ง');
-   };
-  }
-  if(!catalog.contains(btn))catalog.prepend(btn);
- }
- document.addEventListener('DOMContentLoaded',function(){
-  install();
-  const root=document.getElementById('catalog');
-  if(root)new MutationObserver(function(){if(!root.querySelector('#nc-usda-main-button'))install();}).observe(root,{childList:true});
- });
-})();
-</script><script src="usda-lookup.js?v=3" defer></script><style id="nc-vice-theme">
+</style><style id="nc-vice-theme">
 html[data-nc-theme],:root{--nc-bg:#fff0e6;--nc-card:#fff9f4;--nc-surface:#fff9f4;--nc-text:#30223f;--nc-muted:#66536e;--nc-border:#d8a8bb;--nc-accent:#a53e79;--bg:#fff0e6;--card:#fff9f4;--text:#30223f;--muted:#66536e;--border:#d8a8bb;--accent:#a53e79;color-scheme:light}
 html body{background:linear-gradient(165deg,#c49acb 0%,#f3b1c5 24%,#ffc6a5 53%,#ffe4b5 78%,#fff3e9 100%) fixed!important;color:#30223f!important;font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif}
 html :is(h1,h2,h3,.nc-meal-v3-step){font-weight:850;letter-spacing:-.025em;color:#30223f!important}
