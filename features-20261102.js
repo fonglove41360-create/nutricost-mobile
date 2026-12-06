@@ -243,13 +243,13 @@ function servingSummary(available,portion,measure){
   $('.nc-selected-food',block).style.display='none';
   const availHint=$('#avail',root);if(availHint)availHint.style.display='none';
 
-  const available=db.foods.filter(f=>stock(f.id)>0),categories=['ทั้งหมด',...new Set(available.map(f=>f.group))];
+  const available=db.foods.filter(f=>stock(f.id)>0),getMain=f=>typeof window.ncIngredientMainGroup==='function'?window.ncIngredientMainGroup(f):(f.mainGroup||f.group),labels={'ทั้งหมด':'✨ ทั้งหมด','โปรตีน':'🥩 โปรตีน','คาร์โบไฮเดรต':'🍚 คาร์โบไฮเดรต','วิตามิน':'🥦 ผัก','ผลไม้':'🍎 ผลไม้','ไขมัน':'🥑 ไขมัน','เครื่องปรุง':'🧂 เครื่องปรุง','อื่น ๆ':'📦 อื่น ๆ'},categories=['ทั้งหมด','โปรตีน','คาร์โบไฮเดรต','วิตามิน','ผลไม้','ไขมัน','เครื่องปรุง',...(available.some(f=>getMain(f)==='อื่น ๆ')?['อื่น ๆ']:[])];
   if(!categories.includes(mealCategory))mealCategory='ทั้งหมด';
   if(!available.some(f=>f.id===chosenFood))chosenFood=available[0]?.id||'';
   select.value=chosenFood;select.dispatchEvent(new Event('change'));
   function chosenLabel(){const f=food(select.value);$('.nc-selected-food',block).textContent=f?'เลือก: '+f.name+' · ใส่ปริมาณเป็น '+unit(f):'ยังไม่มีวัตถุดิบในคลัง'}
   function results(){
-   const items=available.filter(f=>(mealCategory==='ทั้งหมด'||f.group===mealCategory)&&f.name.toLocaleLowerCase('th').includes(mealQuery.trim().toLocaleLowerCase('th')));
+   const items=available.filter(f=>(mealCategory==='ทั้งหมด'||getMain(f)===mealCategory)&&f.name.toLocaleLowerCase('th').includes(mealQuery.trim().toLocaleLowerCase('th')));
    const list=$('.nc-picker-results',block);list.replaceChildren();
    for(const f of items){
     const b=document.createElement('button');b.type='button';b.className='nc-picker-food';b.setAttribute('aria-pressed',String(select.value===f.id));
@@ -260,7 +260,7 @@ function servingSummary(available,portion,measure){
    if(!items.length)list.innerHTML='<p class="sub">ไม่พบวัตถุดิบที่มีของในคลัง</p>';
   }
   const groupRoot=$('.nc-picker-groups',block);
-  function groups(){groupRoot.replaceChildren();categories.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=g;b.setAttribute('aria-pressed',String(g===mealCategory));b.onclick=()=>{mealCategory=g;groups();results()};groupRoot.append(b)})}
+  function groups(){groupRoot.replaceChildren();categories.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=labels[g]||g;b.setAttribute('aria-pressed',String(g===mealCategory));b.onclick=()=>{mealCategory=g;groups();results()};groupRoot.append(b)})}
   const search=$('#nc-meal-query',block);search.value=mealQuery;search.oninput=()=>{mealQuery=search.value;results()};groups();results();chosenLabel();
   // Current forms include multiple legacy meal selectors; only the live fields drive the notice.
   const notice=document.createElement('div');notice.id='nc-merge-notice';notice.className='notice';notice.setAttribute('role','status');
