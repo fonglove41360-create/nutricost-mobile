@@ -405,7 +405,7 @@ commitMeal=function(){const before=db.meals.length;originalCommit();if(db.meals.
 (function(){
 let stockFilter='ทั้งหมด';
 const groupsForStock=['ทั้งหมด','เนื้อสัตว์','ไข่','ผัก','หัวและอาหารประเภทแป้ง','เครื่องปรุง'];
-function stockEmoji(f){const g=f?.group||'',name=f?.name||'';if(g.includes('เครื่องปรุง')||/ซอส|น้ำปลา|ซีอิ๊ว|เกลือ|น้ำตาล/.test(name))return '🧂';if(g.includes('เนื้อ'))return '🥩';if(g.includes('ไข่'))return '🥚';if(g.includes('ผัก'))return '🥦';if(g.includes('แป้ง')||g.includes('ข้าว'))return '🍚';if(g.includes('ผลไม้'))return '🍎';if(g.includes('ปลา'))return '🐟';return '🛒'}
+function stockEmoji(f){const custom=String(f?.name||'').match(/^\s*((?:\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)+)/u);if(custom)return custom[1];const g=f?.group||'',name=f?.name||'';if(g.includes('เครื่องปรุง')||/ซอส|น้ำปลา|ซีอิ๊ว|เกลือ|น้ำตาล/.test(name))return '🧂';if(g.includes('เนื้อ'))return '🥩';if(g.includes('ไข่'))return '🥚';if(g.includes('ผัก'))return '🥦';if(g.includes('แป้ง')||g.includes('ข้าว'))return '🍚';if(g.includes('ผลไม้'))return '🍎';if(g.includes('ปลา'))return '🐟';return '🛒'}
 const previousInventory=drawInventory;
 drawInventory=function(){
  const detached=document.querySelector('body > #nc-stock-form');if(detached){detached.remove();document.body.classList.remove('nc-purchase-modal-open');const close=document.getElementById('nc-purchase-close-floating');if(close)close.hidden=true;} previousInventory();
@@ -1746,7 +1746,7 @@ function mealFoodList(lines){
  show(tab);
 })();
 </script>
-<link rel="stylesheet" href="features-20261102.css?v=20261103-1"><script src="features-20261102.js?v=20261207-meal-sheet-fix"></script><style>
+<link rel="stylesheet" href="features-20261102.css?v=20261103-1"><script src="features-20261102.js?v=20261207-custom-icon"></script><style>
 /* Black outlines and dividers in the white theme */
 :root[data-nc-theme=ivory]{--nc-border:#000}
 [data-nc-theme=ivory] :is(.card,.metric,.nc-home-hero,.nc-home-macros,.tabs,.tabs button.active,input:not([type=checkbox]),select){border-color:#000}
