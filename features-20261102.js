@@ -191,6 +191,7 @@ function ncMergeMealLines(lines){
  };
 function ingredientIcon(f){
  const custom=String(f.name||'').match(/^\s*((?:\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)+)/u);if(custom)return '<span aria-hidden="true" style="font-size:25px;line-height:1;display:inline-block;vertical-align:middle">'+esc(custom[1])+'</span>';
+ if((f.mainGroup||f.group)==='อาหารเซ็ต')return '<span aria-hidden="true" style="font-size:25px">🍱</span>';
  const name=String(f.name||'').toLowerCase();
  const svg=(body)=>'<svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28" style="display:inline-block;vertical-align:middle;flex:none">'+body+'</svg>';
  const egg=(x,y,scale)=>'<g transform="translate('+x+' '+y+') scale('+scale+')"><path d="M0 9C0 3 4 -5 8 -5S16 3 16 9a8 8 0 1 1-16 0" fill="#ead4aa" stroke="#a98157" stroke-width="1"/><g fill="#79513a"><circle cx="5" cy="2" r="1.6"/><circle cx="10" cy="6" r="1.3"/><circle cx="4" cy="11" r="1.5"/><circle cx="11" cy="13" r="1.8"/><circle cx="8" cy="-1" r="1"/></g></g>';
@@ -209,7 +210,7 @@ window.ncSharedIngredientName=ingredientName;
 function ingredientCategory(f){
  const main=typeof ncIngredientMainGroup==='function'?ncIngredientMainGroup(f):(f.mainGroup||f.group);
  const groups={'โปรตีน':'โปรตีน','ไข่':'โปรตีน','เนื้อสัตว์':'โปรตีน','ปลาและอาหารทะเล':'โปรตีน','นมและผลิตภัณฑ์นม':'โปรตีน','ถั่วและผลิตภัณฑ์จากถั่ว':'โปรตีน','คาร์โบไฮเดรต':'คาร์โบไฮเดรต','ข้าวและธัญพืช':'คาร์โบไฮเดรต','หัวและอาหารประเภทแป้ง':'คาร์โบไฮเดรต','ขนมปังและเส้น':'คาร์โบไฮเดรต','วิตามิน':'วิตามิน','ผัก':'วิตามิน','ผลไม้':'วิตามิน','ไขมัน':'ไขมัน','น้ำมันและไขมัน':'ไขมัน','ถั่วและเมล็ดพืช':'ไขมัน','เครื่องปรุง':'เครื่องปรุง','ซอสและน้ำจิ้ม':'เครื่องปรุง','เครื่องเทศ':'เครื่องปรุง'};
- const group=groups[main]||groups[f.group]||'อื่น ๆ';
+ const group=main==='อาหารเซ็ต'?'อาหารเซ็ต':groups[main]||groups[f.group]||'อื่น ๆ';
  return '<span class="nc-card-category">'+esc(group)+'</span>';
 }
 function servingSummary(available,portion,measure){
@@ -243,7 +244,7 @@ function servingSummary(available,portion,measure){
   $('.nc-selected-food',block).style.display='none';
   const availHint=$('#avail',root);if(availHint)availHint.style.display='none';
 
-  const available=db.foods.filter(f=>stock(f.id)>0),getMain=f=>typeof window.ncIngredientMainGroup==='function'?window.ncIngredientMainGroup(f):(f.mainGroup||f.group),labels={'ทั้งหมด':'✨ ทั้งหมด','โปรตีน':'🥩 โปรตีน','คาร์โบไฮเดรต':'🍚 คาร์โบไฮเดรต','วิตามิน':'🥦 ผัก','ผลไม้':'🍎 ผลไม้','ไขมัน':'🥑 ไขมัน','เครื่องปรุง':'🧂 เครื่องปรุง','อื่น ๆ':'📦 อื่น ๆ'},categories=['ทั้งหมด','โปรตีน','คาร์โบไฮเดรต','วิตามิน','ผลไม้','ไขมัน','เครื่องปรุง',...(available.some(f=>getMain(f)==='อื่น ๆ')?['อื่น ๆ']:[])];
+  const available=db.foods.filter(f=>stock(f.id)>0),getMain=f=>typeof window.ncIngredientMainGroup==='function'?window.ncIngredientMainGroup(f):(f.mainGroup||f.group),labels={'ทั้งหมด':'✨ ทั้งหมด','โปรตีน':'🥩 โปรตีน','คาร์โบไฮเดรต':'🍚 คาร์โบไฮเดรต','วิตามิน':'🥦 ผัก','ผลไม้':'🍎 ผลไม้','ไขมัน':'🥑 ไขมัน','อาหารเซ็ต':'🍱 อาหารเซ็ต','เครื่องปรุง':'🧂 เครื่องปรุง','อื่น ๆ':'📦 อื่น ๆ'},categories=['ทั้งหมด','โปรตีน','คาร์โบไฮเดรต','วิตามิน','ผลไม้','ไขมัน','อาหารเซ็ต','เครื่องปรุง',...(available.some(f=>getMain(f)==='อื่น ๆ')?['อื่น ๆ']:[])];
   if(!categories.includes(mealCategory))mealCategory='ทั้งหมด';
   if(!available.some(f=>f.id===chosenFood))chosenFood=available[0]?.id||'';
   select.value=chosenFood;select.dispatchEvent(new Event('change'));
