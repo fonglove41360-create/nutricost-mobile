@@ -1920,4 +1920,16 @@ function ncOpenPurchaseModal(){
  document.body.classList.add('nc-purchase-modal-open');
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')ncClosePurchaseModal()});
-</script></body></html>
+</script><style id="nc-purchase-readable-fields">
+#nc-stock-form.nc-purchase-modal #nc-stock-original>.card .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%!important}
+#nc-stock-form.nc-purchase-modal #nc-stock-original>.card .grid>div{min-width:0!important;width:100%!important}
+#nc-stock-form.nc-purchase-modal #nc-stock-original>.card .grid label{display:block!important;width:100%!important;white-space:normal!important;margin:12px 0 8px!important}
+#nc-stock-form.nc-purchase-modal #nc-stock-original .nc-quantity-unit{display:flex!important;align-items:stretch!important;gap:10px!important;width:100%!important;min-width:0!important}
+#nc-stock-form.nc-purchase-modal #nc-stock-original .nc-quantity-unit input{flex:1 1 auto!important;width:100%!important;min-width:0!important}
+#nc-stock-form.nc-purchase-modal #nc-stock-original .nc-unit-badge{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:86px!important;max-width:42%!important;padding:0 10px!important;white-space:nowrap!important;font-size:15px!important}
+#nc-stock-form.nc-purchase-modal #nc-stock-original input#lotQty,
+#nc-stock-form.nc-purchase-modal #nc-stock-original input#lotPrice{display:block!important;box-sizing:border-box!important;height:58px!important;min-height:58px!important;padding:12px 14px!important;border:2px solid #8652a8!important;border-radius:15px!important;background:#fff!important;color:#281b36!important;-webkit-text-fill-color:#281b36!important;opacity:1!important;font-size:20px!important;font-weight:700!important;text-align:left!important;line-height:1.25!important}
+#nc-stock-form.nc-purchase-modal #nc-stock-original input#lotQty::placeholder,
+#nc-stock-form.nc-purchase-modal #nc-stock-original input#lotPrice::placeholder{color:#85798c!important;-webkit-text-fill-color:#85798c!important;opacity:1!important;font-weight:400!important}
+#nc-stock-form.nc-purchase-modal #nc-stock-original .nc-quantity-hint{font-size:13px!important;line-height:1.5!important}
+</style></body></html>
