@@ -700,7 +700,13 @@ function converter(inputId,selectId,mode){
  const input=document.getElementById(inputId),sel=document.getElementById(selectId);if(!input||!sel)return;
  const line=document.createElement('div');line.className='nc-extra-card';
  line.innerHTML='<div class="nc-extra-title">🔁 หน่วยที่กรอก</div><div class="nc-extra-row"><select class="nc-convert-unit"></select><span class="nc-extra-small nc-convert-note"></span></div>';
- const anchor=input.closest('.nc-quantity-unit')||input;anchor.after(line);
+ const anchor=input.closest('.nc-quantity-unit')||input;
+ if(mode==='lot'){
+   const badge=anchor.querySelector('.nc-unit-badge');
+   if(badge)badge.remove();
+   anchor.appendChild(line);
+   line.classList.add('nc-inline-purchase-unit');
+ }else{anchor.after(line);}
  const pick=line.querySelector('select'),note=line.querySelector('.nc-convert-note');
  function refresh(){const f=food(sel.value);if(!f)return;const prev=pick.value;pick.innerHTML=units.filter(x=>ratio(f,x[0])!==null).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');pick.value=Array.from(pick.options).some(x=>x.value===prev)?prev:f.unit;note.textContent=pick.value===f.unit?'บันทึกเป็น '+f.unit:'แปลงเป็น '+f.unit}
  sel.addEventListener('change',refresh);pick.addEventListener('change',refreshNote);input.addEventListener('input',refreshNote);refresh();function refreshNote(){const f=food(sel.value),mult=ratio(f,pick.value),v=Number(input.value);note.textContent=f&&mult!==null&&input.value!==''&&v>0?'≈ '+num(v*mult)+' '+f.unit+' ในคลัง':'บันทึกเป็น '+(f?.unit||'หน่วย')}refreshNote();
@@ -708,7 +714,7 @@ function converter(inputId,selectId,mode){
  const action=mode==='meal'?'addDraft':'addLot',original=window[action];
  if(typeof original==='function'&&!window['ncWrapped'+action]){
  window['ncWrapped'+action]=true;
- window[action]=function(){const selected=document.querySelector(mode==='meal'?'#meals .nc-convert-unit':'#inventory .nc-convert-unit');const quantity=document.getElementById(inputId),chosen=food(document.getElementById(selectId)?.value);
+ window[action]=function(){const selected=document.querySelector(mode==='meal'?'#meals .nc-convert-unit':'#nc-stock-form .nc-convert-unit');const quantity=document.getElementById(inputId),chosen=food(document.getElementById(selectId)?.value);
  if(!selected||!quantity||!chosen)return original.apply(this,arguments);
  const mult=ratio(chosen,selected.value);if(mult===null)return alert('หน่วยนี้ยังแปลงไม่ได้ กรุณาตั้งค่าน้ำหนักต่อหน่วย');
  const raw=quantity.value,amount=Number(raw);if(!raw.trim()||!Number.isFinite(amount)||amount<=0)return alert('กรุณากรอกปริมาณมากกว่า 0');
@@ -1932,4 +1938,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')ncClosePurchaseModal
 #nc-stock-form.nc-purchase-modal #nc-stock-original input#lotQty::placeholder,
 #nc-stock-form.nc-purchase-modal #nc-stock-original input#lotPrice::placeholder{color:#85798c!important;-webkit-text-fill-color:#85798c!important;opacity:1!important;font-weight:400!important}
 #nc-stock-form.nc-purchase-modal #nc-stock-original .nc-quantity-hint{font-size:13px!important;line-height:1.5!important}
+</style><style id="nc-purchase-inline-unit">
+#nc-stock-form .nc-inline-purchase-unit{flex:0 0 112px!important;display:flex!important;align-items:stretch!important;width:112px!important;min-width:100px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#nc-stock-form .nc-inline-purchase-unit .nc-extra-title,
+#nc-stock-form .nc-inline-purchase-unit .nc-convert-note{display:none!important}
+#nc-stock-form .nc-inline-purchase-unit .nc-extra-row{display:block!important;width:100%!important;margin:0!important;padding:0!important}
+#nc-stock-form .nc-inline-purchase-unit select.nc-convert-unit{box-sizing:border-box!important;display:block!important;width:100%!important;min-width:0!important;height:58px!important;min-height:58px!important;margin:0!important;padding:8px 22px 8px 9px!important;border:2px solid #8652a8!important;border-radius:15px!important;background:#fff!important;color:#281b36!important;font-size:17px!important;font-weight:700!important;text-align:center!important}
+#nc-stock-form #nc-stock-original .nc-quantity-unit{align-items:stretch!important}
+#nc-stock-form #nc-stock-original .nc-quantity-unit input#lotQty{flex:1 1 0!important;min-width:0!important;width:100%!important}
+#nc-stock-form #nc-stock-original .nc-quantity-unit+.nc-quantity-hint{display:none!important}
 </style></body></html>
