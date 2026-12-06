@@ -419,7 +419,7 @@ drawInventory=function(){
  const nearest=lots.map(l=>l.expiry).filter(Boolean).sort()[0];
  return '<div class="nc-stock-tile"><span class="emoji">'+stockEmoji(f)+'</span><strong>'+esc(f.name)+'</strong><small>คงเหลือ</small><b>'+num(total)+' '+esc(unit(f))+'</b><div class="nc-stock-progress"><i style="width:'+pct+'%"></i></div><small'+(nearest&&nearest<localDate()?' class="nc-stock-warning"':'')+'>'+(nearest?'📅 หมดอายุ '+esc(nearest):'📦 '+lots.length+' ล็อต')+'</small><button type="button" class="nc-stock-edit-btn" onclick="ncEditStockLots(\''+esc(f.id)+'\')">✏️ แก้ไขจำนวน</button></div>';
  }).join('');
- root.innerHTML='<div class="nc-stock-header"><div><h2>🧺 คลังของฉัน</h2><div class="sub">วัตถุดิบที่มีอยู่ในบ้าน</div></div><button class="btn small" onclick="ncOpenPurchaseModal()">＋ ซื้อเพิ่ม</button></div>'+
+ root.innerHTML='<div class="nc-stock-header"><div><h2>🧺 คลังของฉัน</h2><div class="sub">วัตถุดิบที่มีอยู่ในบ้าน</div></div><div class="nc-stock-header-actions"><button type="button" class="nc-stock-correct-trigger" onclick="ncOpenStockCorrection()">✏️ แก้ไขจำนวน</button><button class="btn small" onclick="ncOpenPurchaseModal()">＋ ซื้อเพิ่ม</button></div></div>'+
  '<div class="nc-stock-filters">'+groupsForStock.map(g=>'<button data-nc-stock-filter="'+esc(g)+'" class="'+(g===stockFilter?'active':'')+'">'+esc(g)+'</button>').join('')+'</div>'+
  '<div class="nc-stock-grid">'+(tiles||'<div class="sub">ยังไม่มีวัตถุดิบในหมวดนี้</div>')+'</div>'+
  '<details hidden class="nc-stock-add" id="nc-stock-form"><summary>เพิ่มวัตถุดิบที่ซื้อ</summary><div id="nc-stock-original"></div></details>';
@@ -2019,4 +2019,63 @@ function ncSaveStockLots(){
   });
  };
 })();
+</script><style id="nc-stock-correction-ui">
+#inventory .nc-stock-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#inventory .nc-stock-header-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#inventory .nc-stock-correct-trigger{display:inline-flex!important;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border:2px solid #7944a0;border-radius:16px;background:#fff!important;color:#4a2864!important;font-weight:800;font-size:15px;white-space:nowrap}
+#nc-stock-correct-overlay{position:fixed;inset:0;z-index:120000;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:#20102cbb}
+#nc-stock-correct-overlay[hidden]{display:none!important}
+#nc-stock-correct-dialog{width:min(100%,470px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff9ff;color:#2b193d;border:2px solid #8051a3;border-radius:22px;padding:20px}
+#nc-stock-correct-dialog h3{margin:0 0 15px;font-size:22px}
+#nc-stock-correct-dialog label{display:block;margin:14px 0 7px;font-size:16px;font-weight:750}
+#nc-stock-correct-dialog select,#nc-stock-correct-dialog input{display:block;box-sizing:border-box;width:100%;height:56px;min-width:0;padding:10px 13px;border:2px solid #8754a7;border-radius:13px;background:#fff;color:#271838;-webkit-text-fill-color:#271838;font-size:19px}
+#nc-stock-correct-dialog .nc-correct-hint{font-size:14px;line-height:1.5;color:#63536d;margin:9px 0}
+#nc-stock-correct-dialog .nc-correct-actions{display:flex;gap:9px;margin-top:18px}
+#nc-stock-correct-dialog button{flex:1;min-height:48px;border:2px solid #8754a7;border-radius:13px;background:#fff;color:#442358;font-size:16px;font-weight:800}
+#nc-stock-correct-dialog button.nc-correct-save{background:linear-gradient(105deg,#8256eb,#dc4ba6);color:#fff}
+</style>
+<script>
+function ncCloseStockCorrection(){const el=document.getElementById('nc-stock-correct-overlay');if(el)el.hidden=true}
+function ncOpenStockCorrection(){
+ const foods=db.foods.filter(f=>db.lots.some(l=>l.foodId===f.id));
+ if(!foods.length){alert('ยังไม่มีวัตถุดิบในคลัง');return}
+ let overlay=document.getElementById('nc-stock-correct-overlay');
+ if(!overlay){overlay=document.createElement('div');overlay.id='nc-stock-correct-overlay';overlay.hidden=true;overlay.innerHTML='<div id="nc-stock-correct-dialog" role="dialog" aria-modal="true" aria-label="แก้ไขจำนวนคงเหลือ"></div>';overlay.addEventListener('click',e=>{if(e.target===overlay)ncCloseStockCorrection()});document.body.appendChild(overlay)}
+ const panel=overlay.firstElementChild;
+ panel.innerHTML='<h3>✏️ แก้ไขจำนวนในคลัง</h3><label for="nc-correct-food">เลือกวัตถุดิบ</label><select id="nc-correct-food">'+foods.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join('')+'</select><label for="nc-correct-amount">จำนวนคงเหลือที่ถูกต้อง</label><input id="nc-correct-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="กรอกจำนวนใหม่"><div id="nc-correct-current" class="nc-correct-hint"></div><div class="nc-correct-hint">ปรับเฉพาะยอดคงเหลือในคลัง ไม่ลบประวัติการซื้อหรือมื้ออาหาร</div><div class="nc-correct-actions"><button type="button" onclick="ncCloseStockCorrection()">ยกเลิก</button><button type="button" class="nc-correct-save" onclick="ncSaveStockCorrection()">บันทึก</button></div>';
+ const sel=panel.querySelector('#nc-correct-food');
+ const input=panel.querySelector('#nc-correct-amount');
+ const hint=panel.querySelector('#nc-correct-current');
+ const update=()=>{const f=food(sel.value);if(!f)return;const value=stock(f.id);hint.textContent='คงเหลือปัจจุบัน '+num(value)+' '+unit(f);input.value=String(value);input.setAttribute('aria-label','จำนวนคงเหลือใหม่ '+unit(f))};
+ sel.addEventListener('change',update);update();overlay.hidden=false;panel.scrollTop=0;
+}
+function ncSaveStockCorrection(){
+ const panel=document.getElementById('nc-stock-correct-dialog');if(!panel)return;
+ const id=panel.querySelector('#nc-correct-food').value;
+ const field=panel.querySelector('#nc-correct-amount');
+ const desired=Number(field.value);
+ if(!field.value.trim()||!Number.isFinite(desired)||desired<0)return alert('กรุณากรอกจำนวนคงเหลือที่ถูกต้อง ตั้งแต่ 0 ขึ้นไป');
+ const lots=db.lots.filter(l=>l.foodId===id);
+ if(!lots.length)return alert('ไม่พบรายการซื้อ');
+ const current=lots.reduce((sum,l)=>sum+remaining(l),0);
+ let difference=desired-current;
+ // Adjust purchased quantities, never consumed amounts or historical meal records.
+ const changes=[];
+ if(difference>=0){
+  const l=lots[lots.length-1];
+  changes.push([l,Number(l.qty)+difference]);
+ }else{
+  let reduction=-difference;
+  for(const l of [...lots].reverse()){
+   const available=remaining(l);
+   const take=Math.min(available,reduction);
+   if(take>0){changes.push([l,Number(l.qty)-take]);reduction-=take}
+   if(reduction<0.0000001)break;
+  }
+  if(reduction>0.0000001)return alert('ไม่สามารถปรับยอดได้ กรุณาตรวจสอบข้อมูลล็อต');
+ }
+ if(!confirm('ยืนยันเปลี่ยนจำนวนคงเหลือเป็น '+num(desired)+' '+unit(food(id))+' ?'))return;
+ for(const [l,qty] of changes)l.qty=qty;
+ save();ncCloseStockCorrection();drawInventory();
+}
 </script></body></html>
