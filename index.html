@@ -695,7 +695,20 @@ drawDashboard=function(){
 <script>
 (function(){
 const units=[['g','กรัม'],['kg','กิโลกรัม'],['ฟอง','ฟอง'],['ml','มิลลิลิตร'],['L','ลิตร'],['ชิ้น','ชิ้น'],['ลูก','ลูก'],['ช้อนชา','ช้อนชา']];
-function ratio(f,from){if(!f)return null;if(from===f.unit)return 1;if(from==='kg'&&f.unit==='g')return 1000;if(from==='g'&&f.unit==='kg')return .001;if(from==='L'&&f.unit==='ml')return 1000;if(from==='ml'&&f.unit==='L')return .001;const grams=Number(f.gramsPerUnit);if(grams>0){if(from==='g'&&f.unit==='ฟอง')return 1/grams;if(from==='ฟอง'&&f.unit==='g')return grams;if(from==='kg'&&f.unit==='ฟอง')return 1000/grams;if(from==='ฟอง'&&f.unit==='kg')return grams/1000}return null}
+function ratio(f,from){
+ if(!f)return null;
+ if(from===f.unit)return 1;
+ const weight={g:1,kg:1000},volume={ml:1,L:1000};
+ if(weight[from]&&weight[f.unit])return weight[from]/weight[f.unit];
+ if(volume[from]&&volume[f.unit])return volume[from]/volume[f.unit];
+ const count=['ฟอง','ชิ้น','ลูก'];
+ const grams=Number(f.gramsPerUnit);
+ if(grams>0&&Number.isFinite(grams)){
+  if(count.includes(from)&&weight[f.unit])return grams/weight[f.unit];
+  if(weight[from]&&count.includes(f.unit))return weight[from]/grams;
+ }
+ return null;
+}
 function converter(inputId,selectId,mode){
  const input=document.getElementById(inputId),sel=document.getElementById(selectId);if(!input||!sel)return;
  const line=document.createElement('div');line.className='nc-extra-card';
@@ -708,19 +721,43 @@ function converter(inputId,selectId,mode){
    line.classList.add('nc-inline-purchase-unit');
  }else{anchor.after(line);}
  const pick=line.querySelector('select'),note=line.querySelector('.nc-convert-note');
- function refresh(){const f=food(sel.value);if(!f)return;const prev=pick.value;pick.innerHTML=units.filter(x=>ratio(f,x[0])!==null).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');pick.value=Array.from(pick.options).some(x=>x.value===prev)?prev:f.unit;note.textContent=pick.value===f.unit?'บันทึกเป็น '+f.unit:'แปลงเป็น '+f.unit}
- sel.addEventListener('change',refresh);pick.addEventListener('change',refreshNote);input.addEventListener('input',refreshNote);refresh();function refreshNote(){const f=food(sel.value),mult=ratio(f,pick.value),v=Number(input.value);note.textContent=f&&mult!==null&&input.value!==''&&v>0?'≈ '+num(v*mult)+' '+f.unit+' ในคลัง':'บันทึกเป็น '+(f?.unit||'หน่วย')}refreshNote();
+ const weightBox=document.createElement('div');weightBox.className='nc-unit-weight-box';weightBox.hidden=true;
+ weightBox.innerHTML='<label>น้ำหนักต่อ 1 ลูก/ชิ้น (กรัม)</label><input class="nc-unit-weight" type="number" inputmode="decimal" step="any" min="0.01" placeholder="เช่น 120"><small>กรอกน้ำหนักจริงของวัตถุดิบ เพื่อแปลงเป็นกรัมอย่างถูกต้อง</small>';
+ line.appendChild(weightBox);
+ const weightInput=weightBox.querySelector('input');
+ const count=['ลูก','ชิ้น','ฟอง'];
+ function relevant(f){if(!f)return[];return units.filter(x=>ratio(f,x[0])!==null||(mode==='lot'&&f.unit==='g'&&count.includes(x[0])&&(x[0]==='ลูก'||x[0]==='ชิ้น')))}
+ function refresh(){const f=food(sel.value);if(!f)return;const prev=pick.value;pick.innerHTML=relevant(f).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');pick.value=Array.from(pick.options).some(x=>x.value===prev)?prev:f.unit;weightInput.value=f.gramsPerUnit||'';refreshNote()}
+ function refreshNote(){
+  const f=food(sel.value);if(!f)return;
+  const needsWeight=mode==='lot'&&f.unit==='g'&&count.includes(pick.value)&&ratio(f,pick.value)===null;
+  weightBox.hidden=!needsWeight;
+  const v=Number(input.value),grams=Number(weightInput.value);
+  const mult=needsWeight&&grams>0?grams:ratio(f,pick.value);
+  note.textContent=mult!==null&&input.value.trim()!==''&&v>0?'≈ '+num(v*mult)+' '+f.unit+' ในคลัง':needsWeight?'กรอกน้ำหนักต่อหน่วยก่อนบันทึก':'บันทึกเป็น '+f.unit;
+ }
+ sel.addEventListener('change',refresh);pick.addEventListener('change',refreshNote);input.addEventListener('input',refreshNote);weightInput.addEventListener('input',refreshNote);refresh();
  // Core functions read the original quantity input, so temporarily normalize before submit.
  const action=mode==='meal'?'addDraft':'addLot',original=window[action];
  if(typeof original==='function'&&!window['ncWrapped'+action]){
  window['ncWrapped'+action]=true;
  window[action]=function(){const selected=document.querySelector(mode==='meal'?'#meals .nc-convert-unit':'#nc-stock-form .nc-convert-unit');const quantity=document.getElementById(inputId),chosen=food(document.getElementById(selectId)?.value);
  if(!selected||!quantity||!chosen)return original.apply(this,arguments);
- const mult=ratio(chosen,selected.value);if(mult===null)return alert('หน่วยนี้ยังแปลงไม่ได้ กรุณาตั้งค่าน้ำหนักต่อหน่วย');
+ let mult=ratio(chosen,selected.value);
+ const weightField=selected.closest('.nc-extra-card')?.querySelector('.nc-unit-weight');
+ const needsWeight=mode==='lot'&&chosen.unit==='g'&&['ลูก','ชิ้น'].includes(selected.value)&&mult===null;
+ const grams=Number(weightField?.value);
+ if(needsWeight){if(!weightField?.value.trim()||!Number.isFinite(grams)||grams<=0)return alert('กรุณากรอกน้ำหนักต่อ 1 '+selected.value+' เป็นกรัม');mult=grams}
+ if(mult===null)return alert('หน่วยนี้ยังแปลงไม่ได้ กรุณาตั้งค่าน้ำหนักต่อหน่วยของวัตถุดิบ');
  const raw=quantity.value,amount=Number(raw);if(!raw.trim()||!Number.isFinite(amount)||amount<=0)return alert('กรุณากรอกปริมาณมากกว่า 0');
  const normalized=amount*mult;if(!Number.isFinite(normalized)||normalized<=0)return alert('ปริมาณที่แปลงไม่ถูกต้อง');
  quantity.value=String(normalized);
- try{return original.apply(this,arguments)}finally{if(quantity.isConnected)quantity.value=raw}
+ try{
+  const before=db.lots.length;
+  const result=original.apply(this,arguments);
+  if(needsWeight&&db.lots.length>before){chosen.gramsPerUnit=grams;save()}
+  return result;
+ }finally{if(quantity.isConnected)quantity.value=raw}
  };
  }
 }
@@ -2119,4 +2156,13 @@ dialog.nc-quantity-sheet .nc-meal-v3-add{display:block!important;width:100%!impo
 dialog.nc-quantity-sheet>div:first-child{min-height:48px!important;margin-bottom:12px!important}
 dialog.nc-quantity-sheet>div:first-child strong{font-size:20px!important;line-height:1.3!important;overflow-wrap:anywhere!important}
 dialog.nc-quantity-sheet>div:first-child button{flex:0 0 auto!important}
+</style><style id="nc-unit-conversion-20261207">
+#nc-stock-form .nc-unit-weight-box[hidden]{display:none!important}
+#nc-stock-form .nc-unit-weight-box{margin-top:12px;padding:12px;background:#fff;border:1px solid #8652a8;border-radius:13px}
+#nc-stock-form .nc-unit-weight-box label{display:block;font-size:14px;font-weight:750;margin:0 0 7px}
+#nc-stock-form .nc-unit-weight-box input{width:100%;min-width:0;height:50px;font-size:18px;padding:10px;border:2px solid #8652a8;border-radius:12px;background:#fff;color:#281b36}
+#nc-stock-form .nc-unit-weight-box small{display:block;font-size:12px;margin-top:6px;color:#695874}
+#nc-stock-form .nc-inline-purchase-unit:has(.nc-unit-weight-box:not([hidden])){position:relative}
+#nc-stock-form .nc-inline-purchase-unit .nc-unit-weight-box:not([hidden]){position:absolute;top:calc(100% + 7px);right:0;width:min(280px,75vw);z-index:10;box-shadow:0 8px 22px #2b16452b}
+#nc-stock-form .nc-inline-purchase-unit .nc-unit-weight-box[hidden]{display:none!important}
 </style></body></html>
