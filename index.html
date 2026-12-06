@@ -1990,4 +1990,33 @@ function ncSaveStockLots(){
  for(const c of changes){c.lot.qty=c.qty;c.lot.price=c.price}
  save();ncCloseStockEdit();drawInventory();
 }
+</script><style id="nc-edit-stock-visibility-fix">
+#inventory .nc-stock-tile .nc-stock-edit-btn{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;width:100%!important;min-height:42px!important;margin-top:12px!important;padding:9px 5px!important;white-space:normal!important;color:#442354!important;background:#fff!important;border:2px solid #8052a4!important;border-radius:12px!important;font-size:14px!important;font-weight:800!important;line-height:1.4!important;cursor:pointer!important}
+</style>
+<script>
+/* Final inventory render hook: ensure editing remains available after all theme/layout wrappers. */
+(function(){
+ const previousRender=drawInventory;
+ drawInventory=function(){
+  previousRender();
+  const root=document.getElementById('inventory');
+  if(!root)return;
+  const tiles=[...root.querySelectorAll('.nc-stock-grid .nc-stock-tile')];
+  const foods=db.foods.filter(f=>stock(f.id)>0);
+  tiles.forEach((tile,i)=>{
+   const f=foods[i];
+   if(!f)return;
+   let button=tile.querySelector('.nc-stock-edit-btn');
+   if(!button){
+    button=document.createElement('button');
+    button.type='button';
+    button.className='nc-stock-edit-btn';
+    button.textContent='✏️ แก้ไขจำนวน';
+    tile.appendChild(button);
+   }
+   button.onclick=()=>ncEditStockLots(f.id);
+   button.style.display='block';
+  });
+ };
+})();
 </script></body></html>
