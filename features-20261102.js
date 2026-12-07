@@ -172,7 +172,7 @@ function ncMergeMealLines(lines){
     const button=document.createElement('button');button.type='button';button.className='nc-food-card';button.style.display=tile.style.display;button.dataset.foodId=f.id;
     const lots=db.lots.filter(l=>l.foodId===f.id&&remaining(l)>0),expiry=lots.map(l=>l.expiry).filter(Boolean).sort()[0];
     const available=stock(f.id);
-    button.innerHTML=ingredientCategory(f)+'<strong>'+ingredientName(f)+'</strong><span class="nc-card-numbers">'+num(available)+' <small>'+esc(unit(f))+'</small></span><small>'+(expiry?'หมดอายุ '+esc(expiry):lots.length+' ล็อต')+'</small>'+servingSummary(available,f.portion,unit(f));
+    button.innerHTML=ingredientCategory(f)+'<strong>'+ingredientName(f)+'</strong><span class="nc-card-numbers">'+num(available)+' <small>'+esc(unit(f))+'</small></span><small>'+(expiry?'หมดอายุ '+esc(expiry):lots.length+' ล็อต')+'</small>'+servingSummary(available,unit(f)==='ชุด'?1:f.portion,unit(f));
     button.onclick=()=>openFood(f);tile.replaceWith(button);
    });grid.className='nc-compact-grid nc-inventory-grid';layoutPicker(grid,'inventory');observeCards(grid);
   }
