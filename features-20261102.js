@@ -214,7 +214,7 @@ function ingredientCategory(f){
  return '<span class="nc-card-category">'+esc(group)+'</span>';
 }
 function servingSummary(available,portion,measure){
- if(!Number.isFinite(portion)||portion<=0)return '<small>ยังไม่กำหนดปริมาณต่อมื้อ · แตะเพื่อตั้งค่า</small>';
+ if(!Number.isFinite(portion)||portion<=0)return '<small style="font-weight:700;color:#71439a">จำนวนมื้อ: ยังไม่กำหนด<br>แตะเพื่อตั้งปริมาณต่อมื้อ</small>';
  const ratio=available/portion;
  const nearest=Math.round(ratio);
  const meals=Math.abs(ratio-nearest)<=Number.EPSILON*Math.max(1,ratio)*4?nearest:Math.floor(ratio);
