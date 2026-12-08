@@ -147,7 +147,7 @@ function ncMergeMealLines(lines){
    list.className='list nc-compact-grid';list.replaceChildren();
    $('.nc-result-count',search).textContent=foods.length+' รายการ';
    for(const f of foods){
-    const b=document.createElement('button');b.type='button';b.className='nc-food-card';b.dataset.foodId=f.id;
+    const b=document.createElement('button');b.type='button';b.className='nc-food-card';b.dataset.foodId=f.id;b.dataset.ncCategory=window.ncIngredientMainGroup?.(f)||f.mainGroup||f.group||'';
     b.innerHTML=ingredientCategory(f)+'<strong>'+ingredientName(f)+'</strong><span class="nc-card-numbers">'+ncUiIcon('k')+num(f.k)+' <small>kcal</small><span>'+ncUiIcon('p')+num(f.p)+' g โปรตีน</span></span><small>ต่อ '+num(f.base)+' '+esc(unit(f))+' · คงเหลือ '+num(stock(f.id))+'</small><span class="nc-card-more">รายละเอียด ↗</span>';
     b.onclick=()=>openFood(f);list.append(b);
    }
@@ -176,7 +176,7 @@ function ncMergeMealLines(lines){
    const tiles=$$('.nc-stock-tile',grid);
    tiles.forEach((tile,i)=>{
     const f=foods[i];if(!f)return;
-    const button=document.createElement('button');button.type='button';button.className='nc-food-card';button.style.display=tile.style.display;button.dataset.foodId=f.id;
+    const button=document.createElement('button');button.type='button';button.className='nc-food-card';button.style.display=tile.style.display;button.dataset.foodId=f.id;button.dataset.ncCategory=window.ncIngredientMainGroup?.(f)||f.mainGroup||f.group||'';
     const lots=db.lots.filter(l=>l.foodId===f.id&&remaining(l)>0),expiry=lots.map(l=>l.expiry).filter(Boolean).sort()[0];
     const available=stock(f.id);
     const portion=unit(f)==='ชุด'?1:Number(f.portion),valid=Number.isFinite(portion)&&portion>0,meals=valid?Math.floor(available/portion+1e-9):0,protein=Number(f.p||0)/Number(f.base||1)*(unit(f)==='g'||unit(f)==='ml'?100:1);
@@ -263,7 +263,7 @@ function servingSummary(available,portion,measure){
    const items=available.filter(f=>(mealCategory==='ทั้งหมด'||getMain(f)===mealCategory)&&f.name.toLocaleLowerCase('th').includes(mealQuery.trim().toLocaleLowerCase('th')));
    const list=$('.nc-picker-results',block);list.replaceChildren();
    for(const f of items){
-    const b=document.createElement('button');b.type='button';b.className='nc-picker-food';b.setAttribute('aria-pressed',String(select.value===f.id));
+    const b=document.createElement('button');b.type='button';b.className='nc-picker-food';b.dataset.ncCategory=window.ncIngredientMainGroup?.(f)||f.mainGroup||f.group||'';b.setAttribute('aria-pressed',String(select.value===f.id));
     b.style.cssText='padding:8px 10px;min-height:52px;border-radius:10px;gap:8px';b.innerHTML='<span><strong>'+ingredientName(f)+'</strong><small>'+num(f.k)+' kcal / '+num(f.base)+' '+esc(unit(f))+'</small></span><span>'+num(stock(f.id))+' '+esc(unit(f))+'<small>คงเหลือ</small></span>';
     b.onclick=()=>{chosenFood=f.id;select.value=f.id;select.dispatchEvent(new Event('change'));chosenLabel();results();openQuantity(f)};
     list.append(b);
