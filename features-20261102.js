@@ -140,10 +140,11 @@ function ncMergeMealLines(lines){
   list.before(search);
   const input=$('input',search);input.value=searchText;
   // IDs are attached by the original renderer; duplicate names cannot open the wrong food.
-  const visibleIds=$$('.item',list).map(el=>el.dataset.foodId).filter(Boolean);
+  const filters=$('.nc-groups button[data-main-filter]',root);
+  let selected=filters.find(b=>b.classList.contains('active'))?.dataset.mainFilter||'ทั้งหมด';
   function results(){
    const q=searchText.trim().toLocaleLowerCase('th');
-   const foods=q?db.foods.filter(f=>f.name.toLocaleLowerCase('th').includes(q)):visibleIds.map(id=>food(id)).filter(Boolean);
+   const foods=db.foods.filter(f=>(selected==='ทั้งหมด'||(window.ncIngredientMainGroup?.(f)||f.mainGroup||f.group)===selected)&&(!q||f.name.toLocaleLowerCase('th').includes(q)));
    list.className='list nc-compact-grid';list.replaceChildren();
    $('.nc-result-count',search).textContent=foods.length+' รายการ';
    for(const f of foods){
@@ -154,13 +155,13 @@ function ncMergeMealLines(lines){
    if(!foods.length){
     const empty=document.createElement('div');empty.className='nc-search-empty';
     empty.innerHTML='<p>ไม่พบวัตถุดิบ</p><button type="button" class="btn"></button>';
-    $('button',empty).textContent="เพิ่ม '"+searchText.trim()+"' เป็นวัตถุดิบใหม่";
+    $('button',empty).textContent=searchText.trim()?"เพิ่ม '"+searchText.trim()+"' เป็นวัตถุดิบใหม่":"เพิ่มวัตถุดิบใหม่";
     $('button',empty).onclick=()=>{fold.open=true;createOpen=true;$('#newName',fold).value=searchText.trim();$('#newName',fold).dispatchEvent(new Event('input',{bubbles:true}));$('#newName',fold).focus();fold.scrollIntoView({block:'nearest',behavior:enabled('motion')?'smooth':'auto'})};
     list.append(empty);
    }
    observeCards(list);
   }
-  layoutPicker(list,'catalog');input.oninput=()=>{searchText=input.value;results()};results();decorateIcons(root);
+  filters.forEach(b=>{b.onclick=()=>{selected=b.dataset.mainFilter;filters.forEach(x=>x.classList.toggle('active',x===b));window.ncSetCatalogCategory?.(selected);results()}});layoutPicker(list,'catalog');input.oninput=()=>{searchText=input.value;results()};results();decorateIcons(root);
  };
  const originalAdd=addFood;
  addFood=function(){
