@@ -79,7 +79,7 @@ function ncFeatureEnabled(name,fallback){try{const v=localStorage.getItem('nutri
  const value=input.valueAsNumber;
  return Number.isFinite(value)&&value>0?value:NaN;
 }
-function addFood(){const portion=readPortion('nc-new-portion');if(Number.isNaN(portion))return alert('ปริมาณที่กินต่อครั้งต้องมากกว่า 0');const name=document.getElementById('newName').value.trim(),base=n(document.getElementById('newBase').value);let values={};for(let k of ['k','p','c','f'])values[k]=n(document.getElementById('new'+k).value);if(!name||base<=0||Object.values(values).some(v=>v<0||!Number.isFinite(v)))return alert('กรุณากรอกข้อมูลให้ถูกต้อง');db.foods.push({id:uid(),name,group:document.getElementById('newGroup').value,unit:document.getElementById('newUnit').value,base,portion,...values});save();drawCatalog()}function drawSettings(){document.getElementById('settings').innerHTML=`<div class="card" id="nc-app-update"><strong>อัปเดต NutriCost</strong><p class="muted">เวอร์ชันในเครื่อง: 2026.12.08.9</p><p class="muted" id="nc-update-status">ตรวจสอบเวอร์ชันใหม่ได้โดยไม่ลบข้อมูลอาหาร</p><button type="button" class="btn full" onclick="ncCheckUpdate()">ตรวจสอบอัปเดต</button><button type="button" class="btn full" id="nc-update-now" style="margin-top:8px" onclick="ncApplyUpdate()">โหลดเวอร์ชันล่าสุด</button></div><div class="card"><div class="row"><div><strong>ปรับยอดวัตถุดิบในคลัง</strong><p class="sub">เปิดเพื่อแสดงตัวเลือกตัดยอดและประวัติในหน้าคลัง<br>ปิดแล้วข้อมูลและยอดคงเหลือยังอยู่ครบ</p></div><input id="stock-adjust-toggle" type="checkbox" role="switch" aria-label="เปิดการปรับยอดวัตถุดิบ" style="width:26px;flex-shrink:0" ${stockAdjustmentEnabled()?'checked':''} onchange="try{localStorage.setItem('nutricost.inventory.adjustment.enabled.v1',String(this.checked))}catch(e){this.checked=!this.checked;alert('บันทึกตั้งค่าไม่สำเร็จ')}"></div></div><h2>ตั้งค่าและสำรองข้อมูล</h2><div class="card"><strong>เป้าหมายสารอาหารต่อวัน</strong><div class="grid">${[['k','แคลอรี (kcal)'],['p','โปรตีน (g)'],['c','คาร์บ (g)'],['f','ไขมัน (g)']].map(([k,label])=>`<div><label>${label}</label><input id="goal${k}" type="number" min="0" value="${db.goals[k]}"></div>`).join('')}</div><button class="btn full" style="margin-top:12px" onclick="saveGoals()">บันทึกเป้าหมาย</button></div><div class="card"><strong>สำรองข้อมูล</strong><p class="muted">ดาวน์โหลดไฟล์ JSON ไปเก็บในแอป Files หรือ iCloud Drive เพื่อป้องกันข้อมูลหายเมื่อ Safari ล้างข้อมูลเว็บไซต์</p><button class="btn full" onclick="exportData()">⬇ ส่งออกไฟล์สำรอง</button><label>นำเข้าไฟล์สำรอง (แทนที่ข้อมูลปัจจุบันทั้งหมด)</label><input type="file" id="importFile" accept="application/json,.json" onchange="importData(this)"></div><div class="notice">แอปนี้เก็บข้อมูลไว้ในเบราว์เซอร์ของเครื่องเดียว ไม่มีระบบซิงก์หรือบัญชีผู้ใช้ หากล้างข้อมูล Safari ข้อมูลอาจสูญหาย กรุณาสำรองข้อมูลเป็นระยะ</div><div class="card"><strong>วิธีติดตั้งบน iPhone</strong><p class="muted">เมื่อแอปถูกเผยแพร่ผ่าน HTTPS ให้เปิดใน Safari → กด Share → Add to Home Screen เพื่อเพิ่มไอคอนบนหน้าจอ</p></div>`}function saveGoals(){for(let k of ['k','p','c','f']){let v=n(document.getElementById('goal'+k).value);if(!Number.isFinite(v)||v<0)return alert('เป้าหมายไม่ถูกต้อง');db.goals[k]=v}save();alert('บันทึกเป้าหมายแล้ว')}function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='nutricost-backup-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}async function importData(el){const f=el.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj||!Array.isArray(obj.foods)||!Array.isArray(obj.lots)||!Array.isArray(obj.meals)||!obj.goals||!obj.foods.every(x=>x.id&&x.name&&x.base>0)||!obj.lots.every(x=>x.id&&x.foodId&&x.qty>0&&x.price>=0&&x.used>=0&&x.used<=x.qty))throw Error('รูปแบบไฟล์ไม่ถูกต้อง');if(!confirm('แทนที่ข้อมูลทั้งหมดด้วยไฟล์สำรองนี้?'))return;db=obj;save();show('dashboard');alert('นำเข้าข้อมูลสำเร็จ')}catch(e){alert('นำเข้าไม่สำเร็จ: '+e.message)}}show('dashboard');
+function addFood(){const portion=readPortion('nc-new-portion');if(Number.isNaN(portion))return alert('ปริมาณที่กินต่อครั้งต้องมากกว่า 0');const name=document.getElementById('newName').value.trim(),base=n(document.getElementById('newBase').value);let values={};for(let k of ['k','p','c','f'])values[k]=n(document.getElementById('new'+k).value);if(!name||base<=0||Object.values(values).some(v=>v<0||!Number.isFinite(v)))return alert('กรุณากรอกข้อมูลให้ถูกต้อง');db.foods.push({id:uid(),name,group:document.getElementById('newGroup').value,unit:document.getElementById('newUnit').value,base,portion,...values});save();drawCatalog()}function drawSettings(){document.getElementById('settings').innerHTML=`<div class="card" id="nc-app-update"><strong>อัปเดต NutriCost</strong><p class="muted">เวอร์ชันในเครื่อง: 2026.12.08.10</p><p class="muted" id="nc-update-status">ตรวจสอบเวอร์ชันใหม่ได้โดยไม่ลบข้อมูลอาหาร</p><button type="button" class="btn full" onclick="ncCheckUpdate()">ตรวจสอบอัปเดต</button><button type="button" class="btn full" id="nc-update-now" style="margin-top:8px" onclick="ncApplyUpdate()">โหลดเวอร์ชันล่าสุด</button></div><div class="card"><div class="row"><div><strong>ปรับยอดวัตถุดิบในคลัง</strong><p class="sub">เปิดเพื่อแสดงตัวเลือกตัดยอดและประวัติในหน้าคลัง<br>ปิดแล้วข้อมูลและยอดคงเหลือยังอยู่ครบ</p></div><input id="stock-adjust-toggle" type="checkbox" role="switch" aria-label="เปิดการปรับยอดวัตถุดิบ" style="width:26px;flex-shrink:0" ${stockAdjustmentEnabled()?'checked':''} onchange="try{localStorage.setItem('nutricost.inventory.adjustment.enabled.v1',String(this.checked))}catch(e){this.checked=!this.checked;alert('บันทึกตั้งค่าไม่สำเร็จ')}"></div></div><h2>ตั้งค่าและสำรองข้อมูล</h2><div class="card"><strong>เป้าหมายสารอาหารต่อวัน</strong><div class="grid">${[['k','แคลอรี (kcal)'],['p','โปรตีน (g)'],['c','คาร์บ (g)'],['f','ไขมัน (g)']].map(([k,label])=>`<div><label>${label}</label><input id="goal${k}" type="number" min="0" value="${db.goals[k]}"></div>`).join('')}</div><button class="btn full" style="margin-top:12px" onclick="saveGoals()">บันทึกเป้าหมาย</button></div><div class="card"><strong>สำรองข้อมูล</strong><p class="muted">ดาวน์โหลดไฟล์ JSON ไปเก็บในแอป Files หรือ iCloud Drive เพื่อป้องกันข้อมูลหายเมื่อ Safari ล้างข้อมูลเว็บไซต์</p><button class="btn full" onclick="exportData()">⬇ ส่งออกไฟล์สำรอง</button><label>นำเข้าไฟล์สำรอง (แทนที่ข้อมูลปัจจุบันทั้งหมด)</label><input type="file" id="importFile" accept="application/json,.json" onchange="importData(this)"></div><div class="notice">แอปนี้เก็บข้อมูลไว้ในเบราว์เซอร์ของเครื่องเดียว ไม่มีระบบซิงก์หรือบัญชีผู้ใช้ หากล้างข้อมูล Safari ข้อมูลอาจสูญหาย กรุณาสำรองข้อมูลเป็นระยะ</div><div class="card"><strong>วิธีติดตั้งบน iPhone</strong><p class="muted">เมื่อแอปถูกเผยแพร่ผ่าน HTTPS ให้เปิดใน Safari → กด Share → Add to Home Screen เพื่อเพิ่มไอคอนบนหน้าจอ</p></div>`}function saveGoals(){for(let k of ['k','p','c','f']){let v=n(document.getElementById('goal'+k).value);if(!Number.isFinite(v)||v<0)return alert('เป้าหมายไม่ถูกต้อง');db.goals[k]=v}save();alert('บันทึกเป้าหมายแล้ว')}function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='nutricost-backup-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}async function importData(el){const f=el.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj||!Array.isArray(obj.foods)||!Array.isArray(obj.lots)||!Array.isArray(obj.meals)||!obj.goals||!obj.foods.every(x=>x.id&&x.name&&x.base>0)||!obj.lots.every(x=>x.id&&x.foodId&&x.qty>0&&x.price>=0&&x.used>=0&&x.used<=x.qty))throw Error('รูปแบบไฟล์ไม่ถูกต้อง');if(!confirm('แทนที่ข้อมูลทั้งหมดด้วยไฟล์สำรองนี้?'))return;db=obj;save();show('dashboard');alert('นำเข้าข้อมูลสำเร็จ')}catch(e){alert('นำเข้าไม่สำเร็จ: '+e.message)}}show('dashboard');
 </script><script>
 (function(){
  const K='nutricost.appearance.v2';
@@ -582,13 +582,15 @@ drawInventory=function(){
 <script>
 (function(){
 const unitChoices=[['g','⚖️','กรัม'],['ฟอง','🥚','ฟอง'],['ml','💧','มิลลิลิตร'],['ชิ้น','🍞','ชิ้น'],['ลูก','🍎','ลูก'],['ช้อนชา','🥄','ช้อนชา'],['ชุด','🍱','ชุด']];
+const defaultBasis=unit=>unit==='g'||unit==='ml'?'100':'1';
 const prior=drawCatalog;
 function syncUnitPicker(){
  const select=document.getElementById('newUnit'),picker=document.getElementById('nc-unit-picker');
  if(!select||!picker)return;
  picker.querySelectorAll('[data-nc-unit]').forEach(btn=>{const selected=btn.dataset.ncUnit===select.value;btn.classList.toggle('active',selected);btn.setAttribute('aria-pressed',String(selected))});
- const preview=document.getElementById('nc-unit-preview'),name=document.getElementById('newName')?.value.trim()||'วัตถุดิบ',base=document.getElementById('newBase')?.value||'100';
- if(preview)preview.textContent='ตัวอย่าง: '+name+' — '+base+' '+(unitChoices.find(x=>x[0]===select.value)?.[2]||select.value);
+ const preview=document.getElementById('nc-unit-preview'),base=document.getElementById('newBase')?.value;
+ const unitLabel=unitChoices.find(x=>x[0]===select.value)?.[2]||select.value;
+ if(preview)preview.textContent='กรอกสารอาหารสำหรับ '+(base||'…')+' '+unitLabel;
 }
 drawCatalog=function(){
  prior();
@@ -601,16 +603,17 @@ drawCatalog=function(){
  // Keep the native selector as an accessible fallback, but emphasize the tap targets.
  select.style.position='absolute';select.style.width='1px';select.style.height='1px';select.style.opacity='0';select.style.pointerEvents='none';select.tabIndex=-1;
  const preview=document.createElement('div');preview.id='nc-unit-preview';preview.className='nc-unit-preview';picker.after(preview);
- picker.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
-   select.value=btn.dataset.ncUnit;select.dataset.userChanged='1';
-   const base=document.getElementById('newBase');if(base&&!base.dataset.userChanged)base.value=select.value==='ฟอง'?'1':'100';
+ const base=document.getElementById('newBase');
+ const changeUnit=()=>{
+   select.dataset.userChanged='1';
+   if(base&&!base.dataset.userChanged)base.value=defaultBasis(select.value);
    syncUnitPicker();
- });
- select.addEventListener('change',syncUnitPicker);
+ };
+ picker.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{select.value=btn.dataset.ncUnit;changeUnit()});
+ select.addEventListener('change',changeUnit);
  const group=document.getElementById('newGroup');if(group)group.addEventListener('change',()=>setTimeout(syncUnitPicker,0));
  const main=document.getElementById('nc-main-group');if(main)main.addEventListener('change',()=>setTimeout(syncUnitPicker,0));
- document.getElementById('newName')?.addEventListener('input',syncUnitPicker);
- document.getElementById('newBase')?.addEventListener('input',syncUnitPicker);
+ base?.addEventListener('input',()=>{base.dataset.userChanged='1';syncUnitPicker()});
  syncUnitPicker();
 };
 })();
@@ -728,7 +731,8 @@ function converter(inputId,selectId,mode){
  const weightInput=weightBox.querySelector('input');
  const count=['ลูก','ชิ้น','ฟอง'];
  function relevant(f){if(!f)return[];const name=String(f.name||'');const group=String(f.mainGroup||f.group||'');const isFruit=group==='ผลไม้'||/กล้วย|แอปเปิล|ส้ม|มะม่วง|ฝรั่ง|ลูกแพร์|อะโวคาโด/.test(name);const isPiece=/ขนมปัง|เต้าหู้|ชีส|แซนด์วิช|เนื้อ|ไก่|ปลา|ผัก|แตง|มะเขือ/.test(name);return units.filter(x=>ratio(f,x[0])!==null||(f.unit==='g'&&((x[0]==='ลูก'&&isFruit)||(x[0]==='ชิ้น'&&(isFruit||isPiece)))))}
- function refresh(){const f=food(sel.value);if(!f)return;const prev=pick.value;pick.innerHTML=relevant(f).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');pick.value=Array.from(pick.options).some(x=>x.value===prev)?prev:f.unit;weightInput.value=f.gramsPerUnit||'';refreshNote()}
+ let lastFoodId;
+ function refresh(){const f=food(sel.value);if(!f){lastFoodId=undefined;return}const prev=pick.value;pick.innerHTML=relevant(f).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');pick.value=lastFoodId===f.id&&Array.from(pick.options).some(x=>x.value===prev)?prev:f.unit;lastFoodId=f.id;weightInput.value=f.gramsPerUnit||'';refreshNote()}
  function refreshNote(){
   const f=food(sel.value);if(!f)return;
   const needsWeight=mode==='lot'&&f.unit==='g'&&count.includes(pick.value)&&ratio(f,pick.value)===null;
@@ -1870,7 +1874,7 @@ html body :is(.nc-overlay,.nc-sheet){-webkit-overflow-scrolling:touch}
 }
 </style><script>
 /* NutriCost PWA update check: never clears localStorage or browser data. */
-window.NC_APP_VERSION='2026.12.08.9';
+window.NC_APP_VERSION='2026.12.08.10';
 window.ncCheckUpdate=async function(){
  var status=document.getElementById('nc-update-status');
  if(status)status.textContent='กำลังตรวจสอบเวอร์ชันบน GitHub Pages…';

@@ -1,4 +1,4 @@
-const CACHE='nutricost-shell-20261208-1';
+const CACHE='nutricost-shell-20261208-2';
 const ASSETS=['./','./index.html','./features-20261102.css?v=20261103-1','./features-20261102.js?v=20261208-catalog-filter-fix','./manifest.webmanifest?v=20261208-launch'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nutricost-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

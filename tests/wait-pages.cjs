@@ -1,10 +1,34 @@
-const fs=require('node:fs'),assert=require('node:assert/strict');
-(async()=>{const url='https://fonglove41360-create.github.io/nutricost-mobile/';let ready=false;
-for(let i=0;i<48;i++){try{
- const cache='?verify='+Date.now(),html=await fetch(url+cache,{cache:'no-store'}).then(r=>r.text());
- const js=await fetch(url+'features-20261102.js'+cache,{cache:'no-store'}).then(r=>r.text());
- const css=await fetch(url+'features-20261102.css'+cache,{cache:'no-store'}).then(r=>r.text());
- if(html.includes("version:'2026.11.03.1'")&&js===fs.readFileSync('features-20261102.js','utf8')&&css===fs.readFileSync('features-20261102.css','utf8')){ready=true;break}
-}catch(e){}await new Promise(r=>setTimeout(r,5000))}
-assert(ready,'GitHub Pages did not serve the exact verified release assets');console.log('Pages serves release 2026.11.03.1 and exact verified JS/CSS');
+const fs=require('node:fs/promises'),assert=require('node:assert/strict');
+const base=new URL('https://fonglove41360-create.github.io/nutricost-mobile/');
+const assets=['features-20261102.js','features-20261102.css'];
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+async function published(path){
+ const response=await fetch(new URL(path,base),{cache:'no-store',signal:AbortSignal.timeout(10000)});
+ if(!response.ok)throw Error(path+': HTTP '+response.status);
+ return Buffer.from(await response.arrayBuffer());
+}
+(async()=>{
+ const expectedIndex=await fs.readFile('index.html');
+ const refs=[...expectedIndex.toString('utf8').matchAll(/\b(?:src|href)="([^"]+)"/g)].map(m=>m[1]);
+ const checks=await Promise.all(assets.map(async asset=>{
+  const ref=refs.find(s=>s===asset||s.startsWith(asset+'?'));
+  assert(ref,'No published reference in index.html for '+asset);
+  return {asset,ref,bytes:await fs.readFile(asset)};
+ }));
+ const deadline=Date.now()+240000;
+ let reason='';
+ do {
+  try {
+   const index=await published('?verify='+Date.now());
+   assert(index.equals(expectedIndex),'index.html differs from the current release');
+   await Promise.all(checks.map(async({asset,ref,bytes})=>{
+    assert((await published(ref)).equals(bytes),asset+' differs at '+ref);
+   }));
+   console.log('Pages serves the current index and exact assets: '+assets.join(', '));
+   return;
+  } catch(e){reason=e.message;}
+  await sleep(5000);
+ } while(Date.now()<deadline);
+ throw Error('GitHub Pages did not serve the current release: '+reason);
 })().catch(e=>{console.error(e);process.exitCode=1});
