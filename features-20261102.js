@@ -172,9 +172,12 @@ function ncMergeMealLines(lines){
     const button=document.createElement('button');button.type='button';button.className='nc-food-card';button.style.display=tile.style.display;button.dataset.foodId=f.id;
     const lots=db.lots.filter(l=>l.foodId===f.id&&remaining(l)>0),expiry=lots.map(l=>l.expiry).filter(Boolean).sort()[0];
     const available=stock(f.id);
-    button.innerHTML=ingredientCategory(f)+'<strong>'+ingredientName(f)+'</strong><span class="nc-card-numbers">'+num(available)+' <small>'+esc(unit(f))+'</small></span><small>'+(expiry?'หมดอายุ '+esc(expiry):lots.length+' ล็อต')+'</small>'+servingSummary(available,unit(f)==='ชุด'?1:Number(f.portion),unit(f));
+    const portion=unit(f)==='ชุด'?1:Number(f.portion),valid=Number.isFinite(portion)&&portion>0,meals=valid?Math.floor(available/portion+1e-9):0,protein=Number(f.p||0)/Number(f.base||1)*(unit(f)==='g'||unit(f)==='ml'?100:1);
+    button.dataset.protein=String(protein);
+    const field=(label,value)=>'<span class="nc-stock-field"><span>'+label+'</span><b>'+value+'</b></span>';
+    button.innerHTML='<span class="nc-stock-title"><strong>'+ingredientName(f)+'</strong>'+ingredientCategory(f)+'</span><span class="nc-stock-fields">'+field('คงเหลือ',num(available)+' '+esc(unit(f)))+field('กินครั้งละ',valid?num(portion)+' '+esc(unit(f)):'แตะเพื่อตั้งค่า')+field('กินได้อีก',valid?num(meals)+' มื้อ':'ยังไม่กำหนด')+field('ระยะเวลา (วันละ 1 มื้อ)',valid?num(meals)+' วัน':'—')+field('โปรตีน / '+(unit(f)==='g'||unit(f)==='ml'?'100 ':'1 ')+esc(unit(f)),num(protein)+' g')+field('ล็อต',lots.length+' ล็อต')+(expiry?field('หมดอายุ',esc(expiry)):'')+'</span>';
     button.onclick=()=>{if(unit(f)!=='ชุด'&&!(Number(f.portion)>0)){const raw=prompt('กิน '+f.name+' ครั้งละเท่าไหร่ ('+unit(f)+')');if(raw===null)return;const v=Number(raw);if(!raw.trim()||!Number.isFinite(v)||v<=0)return alert('กรุณากรอกปริมาณมากกว่า 0');const old=f.portion;f.portion=v;try{save()}catch(e){f.portion=old;return}drawInventory();return}openFood(f)};tile.replaceWith(button);
-   });grid.className='nc-compact-grid nc-inventory-grid';layoutPicker(grid,'inventory');observeCards(grid);
+   });grid.className='nc-compact-grid nc-inventory-grid nc-stock-horizontal';Array.from(grid.children).sort((a,b)=>Number(b.dataset.protein||0)-Number(a.dataset.protein||0)).forEach(el=>grid.append(el));grid.dataset.layout='rows';observeCards(grid);
   }
   decorateIcons(root);
   const option=$('.nc-adjust-option',root);
