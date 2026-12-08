@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1422"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=nutrition-1"><link rel="icon" href="icon.svg?v=nutrition-1" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png?v=original-3"><title>NutriCost Mobile</title><style>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#7551e7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest?v=20261208-launch"><link rel="icon" href="icon.svg?v=nutrition-1" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png?v=original-3"><title>NutriCost Mobile</title><script>(function(){var p={theme:'ivory',accent:'#21765c',font:'ibm',compact:false};try{Object.assign(p,JSON.parse(localStorage.getItem('nutricost.appearance.v2')||'{}'));if(localStorage.getItem('nutricost.white-theme.v1')!=='true'){p.theme='ivory';p.accent='#21765c'}}catch(e){}var r=document.documentElement;r.dataset.ncTheme=p.theme;r.dataset.ncFont=p.font;r.dataset.ncCompact=String(p.compact);r.style.setProperty('--nc-accent',p.accent)})();</script><style>html{background:#7551e7!important}html body{background:linear-gradient(160deg,#2353ef 0%,#7551e7 20%,#bc5fe4 38%,#f353cf 59%,#fc83a5 76%,#ffb85b 100%) fixed!important}html.nc-starting body{visibility:hidden}</style><script>document.documentElement.classList.add('nc-starting');setTimeout(function(){document.documentElement.classList.remove('nc-starting')},1500);</script><style>
 :root{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#edf6f3;background:#0b1422}*{box-sizing:border-box}body{margin:0;padding-bottom:95px}button,input,select{font:inherit}button{cursor:pointer}header{padding:25px 18px 10px;display:flex;align-items:center;justify-content:space-between}h1{margin:0;font-size:25px}h2{font-size:19px;margin:8px 0 15px}.muted{color:#9bb0b8;font-size:13px}.brand{color:#52e3a7}main{padding:0 15px;max-width:680px;margin:auto}.card{background:#16263a;border:1px solid #273b4b;border-radius:17px;padding:16px;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#203247;padding:15px;border-radius:14px}.metric b{font-size:23px;display:block;margin:7px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row>*{min-width:0}.pill{background:#204b42;color:#6ee7b7;border-radius:20px;padding:5px 10px;font-size:12px}.btn{border:0;background:#37d49b;color:#062b20;font-weight:750;padding:13px 16px;border-radius:12px}.btn.secondary{background:#293d51;color:#e9f4f0}.btn.danger{background:#5e2c39;color:#ffced6}.btn.small{padding:8px 10px;font-size:12px}.full{width:100%}label{display:block;color:#b9c8ce;font-size:13px;margin:11px 0 5px}input,select{width:100%;border:1px solid #405469;background:#0e1d2d;color:white;padding:12px;border-radius:10px;min-height:43px}input[type=date]{color-scheme:dark}.list{display:flex;flex-direction:column;gap:9px}.item{padding:13px;background:#1b2d41;border-radius:12px}.hidden{display:none}.progress{height:8px;background:#33495b;border-radius:10px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:#37d49b}.notice{padding:12px;border-radius:12px;background:#423728;color:#ffda8a;font-size:13px;margin:10px 0}.chip{padding:8px;border:1px solid #456274;border-radius:10px;background:#20354a;color:#fff}.chip.active{background:#24684f}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{text-align:center;color:#92a7b1;padding:25px 8px}.sub{font-size:12px;color:#9fb4bf}.divider{border-top:1px solid #31485a;margin:12px 0}summary{cursor:pointer;color:#69e8b4}strong{overflow-wrap:anywhere}
 
 /* NutriCost Premium UI v2 — visual-only layer, existing nutrition data preserved */
@@ -1280,58 +1280,32 @@ drawMeals=function(){
 const soundKey=location.pathname.includes('/preview/')?'nutricost.preview.sound.enabled.v1':'nutricost.sound.enabled.v1';
 let enabled=localStorage.getItem(soundKey)==='true';
 let audio=null,lastPlayed=0;
-const sounds={
- dashboard:[[376.74,0,.31],[474.66,.108,.38],[564.47,.2304,.49]],
- meals:[[422.88,0,.31],[532.79,.1152,.38],[633.6,.2448,.47]],
- inventory:[[282.24,0,.33],[355.59,.1152,.40],[422.88,.252,.47]],
- catalog:[[316.8,0,.32],[399.15,.1224,.40],[474.66,.252,.48]],
- settings:[[355.59,0,.30],[448.02,.1296,.39],[532.79,.2664,.46]],
- add:[[474.66,0,.30],[598.04,.1152,.39],[711.19,.252,.46]],
- save:[[376.74,0,.31],[474.66,.108,.38],[564.47,.2304,.41],[753.48,.3528,.54]],
- remove:[[316.8,0,.33],[282.24,.1224,.40],[251.45,.2592,.48]],
- select:[[474.66,0,.27],[564.47,.108,.36]],
- back:[[355.59,0,.29],[282.24,.1224,.38]],
- tap:[[376.74,0,.27],[474.66,.108,.34]]
-};
+const sounds={dashboard:[180,120,.055],meals:[180,120,.055],inventory:[180,120,.055],catalog:[180,120,.055],settings:[180,120,.055],add:[240,155,.075],save:[330,190,.105],remove:[145,85,.085],select:[220,150,.045],back:[160,95,.06],tap:[190,125,.045]};
 let soundBus=null;
 function ensureSoundBus(){
  if(soundBus)return soundBus;
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
  audio=audio||new AC();
- const master=audio.createGain();master.gain.value=.72;
- const compressor=audio.createDynamicsCompressor();
- compressor.threshold.value=-18;compressor.knee.value=18;compressor.ratio.value=3;
- compressor.attack.value=.006;compressor.release.value=.20;
- const delay=audio.createDelay(.5);delay.delayTime.value=.19;
- const feedback=audio.createGain();feedback.gain.value=.17;
- const wet=audio.createGain();wet.gain.value=.12;
- delay.connect(feedback);feedback.connect(delay);delay.connect(wet);wet.connect(compressor);
- master.connect(compressor);master.connect(delay);compressor.connect(audio.destination);
- soundBus={master};return soundBus;
+ const master=audio.createGain();master.gain.value=.65;master.connect(audio.destination);
+ const noise=audio.createBuffer(1,Math.ceil(audio.sampleRate*.12),audio.sampleRate);
+ const samples=noise.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+ soundBus={master,noise};return soundBus;
 }
 function play(kind){
  if(!enabled)return;
  try{
  const bus=ensureSoundBus();if(!bus)return;
- if(audio.state==='suspended')audio.resume().catch(()=>{});
- const now=audio.currentTime+.008,notes=sounds[kind]||sounds.tap;
- notes.forEach(([hz,delay,duration])=>{
- const start=now+delay;
- const voice=audio.createOscillator(),upper=audio.createOscillator();
- const upperGain=audio.createGain(),filter=audio.createBiquadFilter(),envelope=audio.createGain();
- voice.type='sine';voice.frequency.setValueAtTime(hz,start);
- upper.type='sine';upper.frequency.setValueAtTime(hz*2,start);
- upperGain.gain.value=.018;
- filter.type='lowpass';filter.frequency.value=850;filter.Q.value=.3;
- envelope.gain.setValueAtTime(.0001,start);
- envelope.gain.exponentialRampToValueAtTime(.085,start+.035);
- envelope.gain.exponentialRampToValueAtTime(.047,start+.15);
- envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
- voice.connect(filter);upper.connect(upperGain);upperGain.connect(filter);
- filter.connect(envelope);envelope.connect(bus.master);
- voice.start(start);upper.start(start);
- voice.stop(start+duration+.015);upper.stop(start+duration+.015);
- });
+ if(audio.state!=='running')audio.resume().catch(()=>{});
+ const [high,low,duration]=sounds[kind]||sounds.tap;
+ const t=audio.currentTime+.005;
+ const tone=audio.createOscillator(),env=audio.createGain();
+ tone.type='sine';tone.frequency.setValueAtTime(high,t);tone.frequency.exponentialRampToValueAtTime(low,t+duration);
+ env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.13,t+.006);env.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ tone.connect(env);env.connect(bus.master);tone.start(t);tone.stop(t+duration+.005);
+ const click=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+ click.buffer=bus.noise;filter.type='bandpass';filter.frequency.value=950;filter.Q.value=.65;
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.065,t+.003);gain.gain.exponentialRampToValueAtTime(.0001,t+.025);
+ click.connect(filter);filter.connect(gain);gain.connect(bus.master);click.start(t);click.stop(t+.03);
  }catch(e){}
 }
 function kindFor(el){
@@ -1356,7 +1330,7 @@ drawSettings=function(){
  const root=document.getElementById('settings');if(!root)return;
  root.querySelectorAll('.nc-sound-toggle').forEach(x=>x.remove());
  const panel=document.createElement('div');panel.className='nc-sound-toggle';
- panel.innerHTML='<div><strong>🎶 เสียงสัมผัสแบบนุ่มนวล</strong><small>เสียงเฉพาะเมนูและการกระทำแต่ละแบบ · ระดับเสียงเบา</small></div><button id="nc-sound-switch" type="button" aria-pressed="'+enabled+'">'+(enabled?'🔊 เปิดเสียงอยู่':'🔇 ปิดเสียงอยู่')+'</button>';
+ panel.innerHTML='<div><strong>🎶 เสียงตอบสนองแบบแอป</strong><small>เสียงสัมผัสสั้น กระชับ ไม่ก้อง · ระดับเสียงเบา</small></div><button id="nc-sound-switch" type="button" aria-pressed="'+enabled+'">'+(enabled?'🔊 เปิดเสียงอยู่':'🔇 ปิดเสียงอยู่')+'</button>';
  panel.querySelector('button').onclick=()=>{enabled=!enabled;localStorage.setItem(soundKey,String(enabled));const b=panel.querySelector('button');b.textContent=enabled?'🔊 เปิดเสียงอยู่':'🔇 ปิดเสียงอยู่';b.setAttribute('aria-pressed',String(enabled));if(enabled)play('save')};
  root.prepend(panel);
 };
@@ -2236,4 +2210,4 @@ html body :is(.nc-food-card,.nc-picker-food,.nc-food-row)[data-nc-category="ว�
 html body :is(.nc-food-card,.nc-picker-food,.nc-food-row)[data-nc-category="ผลไม้"]{background:linear-gradient(135deg,#fff,#d9edff)!important;border:1px solid #72a7d0!important}
 html body :is(.nc-food-card,.nc-picker-food,.nc-food-row)[data-nc-category="ไขมัน"]{background:linear-gradient(135deg,#fff,#ffe0c5)!important;border:1px solid #ce925d!important}
 html body :is(.nc-food-card,.nc-picker-food,.nc-food-row)[data-nc-category="อาหารเซ็ต"]{background:linear-gradient(135deg,#fff,#fbdce9)!important;border:1px solid #c67b9d!important}
-html body :is(.nc-food-card,.nc-picker-food,.nc-food-row)[data-nc-category="เครื่องปรุง"]{background:linear-gradient(135deg,#fff,#e9e9ed)!important;border:1px solid #9995a6!important}html body #dashboard .nc-energy-track{height:14px!important;border-radius:12px!important;overflow:hidden!important}html body #dashboard .nc-energy-track span{height:100%!important;display:block!important;background:linear-gradient(90deg,#fff2a0,#ffb35e)!important}html body #dashboard .nc-macro-ring-track,html body #dashboard .nc-macro-ring-fill{stroke-width:5!important}html body #dashboard .nc-home-macro:nth-child(1) .nc-macro-ring-fill{stroke:#8542b2!important}html body #dashboard .nc-home-macro:nth-child(2) .nc-macro-ring-fill{stroke:#b57b20!important}html body #dashboard .nc-home-macro:nth-child(3) .nc-macro-ring-fill{stroke:#bd6932!important}.nc-goal-percent,.nc-energy-percent{font-weight:800;font-size:13px;text-align:center}.nc-energy-percent{text-align:right;margin-bottom:4px;color:#271039}</style></body></html>
+html body :is(.nc-food-card,.nc-picker-food,.nc-food-row)[data-nc-category="เครื่องปรุง"]{background:linear-gradient(135deg,#fff,#e9e9ed)!important;border:1px solid #9995a6!important}html body #dashboard .nc-energy-track{height:14px!important;border-radius:12px!important;overflow:hidden!important}html body #dashboard .nc-energy-track span{height:100%!important;display:block!important;background:linear-gradient(90deg,#fff2a0,#ffb35e)!important}html body #dashboard .nc-macro-ring-track,html body #dashboard .nc-macro-ring-fill{stroke-width:5!important}html body #dashboard .nc-home-macro:nth-child(1) .nc-macro-ring-fill{stroke:#8542b2!important}html body #dashboard .nc-home-macro:nth-child(2) .nc-macro-ring-fill{stroke:#b57b20!important}html body #dashboard .nc-home-macro:nth-child(3) .nc-macro-ring-fill{stroke:#bd6932!important}.nc-goal-percent,.nc-energy-percent{font-weight:800;font-size:13px;text-align:center}.nc-energy-percent{text-align:right;margin-bottom:4px;color:#271039}</style><script>document.documentElement.classList.remove('nc-starting');if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.pathname.includes('/preview/')){window.addEventListener('load',function(){navigator.serviceWorker.register('./nc-worker.js').catch(function(){})})}</script></body></html>
