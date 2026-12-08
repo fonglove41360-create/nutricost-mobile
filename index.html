@@ -810,8 +810,20 @@ drawSettings=function(){
  card.innerHTML='<div class="nc-extra-title">🍱 เมนูที่บันทึกไว้</div><div class="nc-extra-small">เลือกเมนูที่เคยกินเพื่อเพิ่มรายการเดิมได้รวดเร็ว โดยตรวจสอบสต็อกอีกครั้งก่อนบันทึก</div><div id="nc-repeat-meals"></div>';
  const holder=card.querySelector('#nc-repeat-meals');
  const seen=new Set();
- for(const m of db.meals.slice().reverse()){const key=m.name+'|'+m.lines.map(l=>l.foodId+':'+l.qty).join(',');if(seen.has(key))continue;seen.add(key);const b=document.createElement('button');b.className='nc-extra-button';b.style.margin='7px 7px 0 0';b.textContent='🍽️ '+m.name+' ('+m.lines.length+' รายการ)';b.onclick=()=>{draft=m.lines.map(l=>({foodId:l.foodId,qty:l.qty}));mealName=m.name;mealDate=localDate();show('meals')};holder.appendChild(b);if(seen.size>=12)break}
- if(!seen.size)holder.innerHTML='<p class="nc-extra-small">ยังไม่มีมื้ออาหารที่บันทึกไว้</p>';
+ const meta=db.repeatMenuMeta||(db.repeatMenuMeta={});
+ holder.style.cssText='display:grid;gap:8px;margin-top:10px';
+ for(const m of db.meals.slice().reverse()){
+ const key=m.name+'|'+m.lines.map(l=>l.foodId+':'+l.qty).join(',');
+ if(seen.has(key))continue;seen.add(key);if(meta[key]?.hidden)continue;
+ const t=totals(m.lines),item=document.createElement('div');
+ item.style.cssText='border:1px solid #8261a5;border-radius:15px;padding:11px;background:linear-gradient(135deg,#fff8ec,#f1e5ff);color:#281c42';
+ item.innerHTML='<div style="display:flex;align-items:center;gap:6px"><strong style="flex:1;overflow-wrap:anywhere">'+esc(meta[key]?.name||m.name)+'</strong><button type="button" data-edit aria-label="แก้ไขชื่อ" style="padding:5px 8px;border:1px solid #8261a5;border-radius:8px;background:white">✏️</button><button type="button" data-remove aria-label="ลบเมนู" style="padding:5px 8px;border:1px solid #8261a5;border-radius:8px;background:white">🗑️</button></div><div style="font-size:12px;margin:6px 0;line-height:1.5">'+m.lines.map(l=>esc(food(l.foodId)?.name||'วัตถุดิบที่ไม่มีในคลัง')+' '+num(l.qty)+' '+esc(unit(food(l.foodId)))).join(' · ')+'</div><div style="font-size:13px;font-weight:700">🔥 '+num(t.k)+' kcal · '+money(t.cost)+'</div><div style="font-size:12px;margin:4px 0 8px">โปรตีน '+num(t.p)+' g · คาร์บ '+num(t.c)+' g · ไขมัน '+num(t.f)+' g</div><button type="button" data-use class="nc-extra-button" style="width:100%;padding:8px;font-size:13px">ใช้เมนูนี้</button>';
+ item.querySelector('[data-edit]').onclick=()=>{const name=prompt('ตั้งชื่อเมนู',meta[key]?.name||m.name);if(name===null||!name.trim())return;meta[key]={...meta[key],name:name.trim()};save();drawSettings()};
+ item.querySelector('[data-remove]').onclick=()=>{if(!confirm('นำเมนูนี้ออกจากรายการโปรด? ประวัติมื้ออาหารจะไม่ถูกลบ'))return;meta[key]={...meta[key],hidden:true};save();drawSettings()};
+ item.querySelector('[data-use]').onclick=()=>{draft=m.lines.map(l=>({foodId:l.foodId,qty:l.qty}));mealName=m.name;mealDate=localDate();show('meals')};
+ holder.appendChild(item);if(holder.children.length>=12)break;
+ }
+ if(!holder.children.length)holder.innerHTML='<p class="nc-extra-small">ยังไม่มีเมนูที่แสดง</p>';
  root.prepend(card);
 };
 })();
