@@ -1,5 +1,5 @@
-const CACHE='nutricost-shell-20261209-icon3';
-const ASSETS=['./','./index.html','./features-20261102.css?v=20261103-1','./features-20261102.js?v=20261208-catalog-filter-fix','./manifest.webmanifest?v=home2','./icon-home-192.png?v=2','./icon-home-512.png?v=2'];
+const CACHE='nutricost-shell-20261209-calorie';
+const ASSETS=['./','./index.html','./features-20261102.css?v=20261103-1','./features-20261102.js?v=20261208-catalog-filter-fix','./manifest.webmanifest?v=calorie-20261209','./nutricost-calorie-180.png','./nutricost-calorie-192.png','./nutricost-calorie-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nutricost-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
