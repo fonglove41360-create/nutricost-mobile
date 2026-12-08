@@ -113,6 +113,13 @@ function ncMergeMealLines(lines){
    if(cancel){cancel.className='btn secondary';cancel.onclick=()=>{window.ncCloseIngredient();dialog.close()}}
    $('h2',dialog).textContent='แก้ไข '+f.name;
   };
+  const purchases=db.lots.filter(l=>l.foodId===f.id).sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
+  if(purchases.length){
+   const panel=document.createElement('section');panel.style.cssText='margin-top:14px';const heading=document.createElement('h3');heading.textContent='แก้ไขราคาซื้อ';panel.append(heading);
+   purchases.forEach(l=>{const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid #dfcde9';row.innerHTML='<div class="sub">'+esc(l.created?new Date(l.created).toLocaleDateString('th-TH'):'ไม่ระบุวันที่')+' · ซื้อ '+num(l.qty)+' '+esc(unit(f))+' · เหลือ '+num(remaining(l))+'</div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong>'+money(l.price)+'</strong><button type="button" class="btn secondary small">แก้ไขราคา</button></div>';
+   row.querySelector('button').onclick=()=>{const raw=prompt('ราคาซื้อรวม (บาท) สำหรับ '+num(l.qty)+' '+unit(f),String(l.price));if(raw===null)return;const price=Number(raw);if(!raw.trim()||!Number.isFinite(price)||price<0||!(Number(l.qty)>0))return alert('กรุณากรอกราคาที่ถูกต้อง');if(price===Number(l.price))return;
+   const changes=[];const old=l.price;try{l.price=price;for(const m of db.meals)for(const line of m.lines||[]){if(!Array.isArray(line.allocations))continue;const matches=line.allocations.filter(a=>a.lotId===l.id);if(!matches.length)continue;changes.push([line,line.cost,matches.map(a=>[a,a.cost])]);let delta=0;for(const a of matches){const next=Number(a.qty)*price/Number(l.qty);delta+=next-Number(a.cost||0);a.cost=next}line.cost=Number(line.cost||0)+delta}save()}catch(e){l.price=old;for(const [line,cost,allocs] of changes){line.cost=cost;for(const [a,v] of allocs)a.cost=v}return alert('บันทึกราคาไม่สำเร็จ')}dialog.close();drawInventory();openFood(f);toast('แก้ไขราคาซื้อแล้ว')};panel.append(row)});body.append(panel);
+  }
   decorateIcons(dialog);document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>window.ncCloseIngredient?.(),{once:true});dialog.showModal();
  }
  const oldCatalog=drawCatalog;
