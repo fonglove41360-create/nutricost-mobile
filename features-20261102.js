@@ -140,7 +140,7 @@ function ncMergeMealLines(lines){
   list.before(search);
   const input=$('input',search);input.value=searchText;
   // IDs are attached by the original renderer; duplicate names cannot open the wrong food.
-  const filters=$('.nc-groups button[data-main-filter]',root);
+  const filters=Array.from(root.querySelectorAll('.nc-groups button[data-main-filter]'));
   let selected=filters.find(b=>b.classList.contains('active'))?.dataset.mainFilter||'ทั้งหมด';
   function results(){
    const q=searchText.trim().toLocaleLowerCase('th');
